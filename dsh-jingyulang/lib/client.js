@@ -38,6 +38,7 @@ window.__ModuleLoader__.load({
       { action: 'shy', label: '害羞', icon: 'face' },
       { action: 'lie_down', label: '趴一会儿', icon: 'moon' },
       { action: 'tail_wrap', label: '抱尾巴', icon: 'tail' },
+      { action: 'stretch', label: '伸懒腰', icon: 'sun' },
     ]
 
     const clone = (value) => JSON.parse(JSON.stringify(value))
@@ -662,8 +663,8 @@ window.__ModuleLoader__.load({
               })),
               h('p', { className: 'jl-note' },
                 pet.asleep
-                  ? '现在是睡眠趴姿，会一直保持到醒来；醒来后可以手动点「趴一会儿」或「抱尾巴」。'
-                  : '「趴一会儿」约 6 秒后自动回待机，「抱尾巴」约 4 秒；它们不会改变睡眠状态。'),
+                  ? '现在是睡眠趴姿，会一直保持到醒来；醒来后可以手动点「趴一会儿」「抱尾巴」或「伸懒腰」。'
+                  : '「趴一会儿」约 6 秒后自动回待机，「抱尾巴」约 4 秒，「伸懒腰」约 3.6 秒。'),
               h('p', { className: 'jl-note' }, pet.totalTouches ? `已经一起打过 ${pet.totalTouches} 次招呼。` : '轻轻摸一下，他会记得吗？')))))
 
       const renderOutfits = () => h(Card, {

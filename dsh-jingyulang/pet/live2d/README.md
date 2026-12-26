@@ -14,7 +14,7 @@ const avatar = new AvatarRenderer().init(container, { outfit: 'prince', fps: 30 
 await avatar.ready
 avatar.setPointer(x, y)       // 容器局部 CSS 像素；null 回中
 avatar.attachPointerEvents()  // 浏览器预览：监听 window.pointermove
-avatar.play('pet_head')       // surprised / shy / lie_down / tail_wrap / pet_head / pet_ear / pet_hand / pet_tail / idle
+avatar.play('pet_head')       // surprised / shy / lie_down / tail_wrap / stretch / pet_head / pet_ear / pet_hand / pet_tail / idle
 avatar.setSpeaking(true)
 avatar.setOutfit('suit')
 avatar.renderAt(1.25, { x: 300, y: 80 }) // 确定性采样：跳转时间、吸附弹簧并重绘
@@ -38,7 +38,8 @@ avatar.destroy()
 - 眨眼：眼白/虹膜/瞳孔/高光被裁到随 `eyeOpen` 收窄的眼裂，上眼皮向下、下眼皮向上平移；`eyeOpen` 由 4.8 秒固定周期的两次不均匀眨眼决定。
 - 表情：`face.mouth` 位置通过 `mouth_small/open/surprised/smile` 差分切换；`blush` 只是程序叠加的淡色，不替代素材。
 - `lie_down`：需要 `poses.lie_down` 全姿势层；无该层时该动作优雅忽略，不会假称已完成。
-- `tail_wrap`：需要 `poses.tail_wrap_tail` + `tail_wrap_hand`；启用时隐藏原 `tail` 与 `hand_r`，再绘制两层叠加姿势。
+- `tail_wrap` 播放 4 秒。切换到坐姿躯干，头部及眼动中心按 `headOffsetY` 下移，依次叠入完整鲸尾、袖口及膝盖、双手。双手与鲸尾共用 `wrapRoot`，不露出原站姿的后尾。
+- `stretch` 播放 3.6 秒。短暂蓄力后从肩部抬臂、闭眼打呵欠、放下双手。使用原有衣袖与双手层。
 - 换装只替换 `costume/*` 图层与 `accessory`；全部共用三头身 Q 版骨架、脸、头发、耳鳍、手和尾巴。
 
 ## 确定性、性能

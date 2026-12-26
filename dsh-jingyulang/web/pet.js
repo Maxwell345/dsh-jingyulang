@@ -31,6 +31,7 @@ let rapid = 0
 let rapidAt = 0
 let unsubscribeCursor = null
 let menuSignature = ''
+let mouseThrough = null
 
 function escapeText(value) { return String(value ?? '') }
 
@@ -142,6 +143,41 @@ function playPose(action) {
   if (!avatar) return
   if (state?.asleep) { showToast('他正在休息，先唤醒他再试。', ''); return }
   avatar.play(action)
+}
+
+function setMouseThrough(ignore) {
+  if (typeof shell?.setMouseThrough !== 'function') return
+  const next = Boolean(ignore)
+  if (mouseThrough === next) return
+  mouseThrough = next
+  petRoot.dataset.mouseThrough = next ? '1' : '0'
+  try { shell.setMouseThrough(next) } catch {}
+}
+
+function cursorHitsCharacter(clientX, clientY) {
+  if (!avatar?.ctx || !avatar.canvas || avatarEl.dataset.avatarState !== 'ready') return false
+  const rect = avatar.canvas.getBoundingClientRect()
+  if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom) return false
+  const px = Math.floor((clientX - rect.left) * avatar.canvas.width / rect.width)
+  const py = Math.floor((clientY - rect.top) * avatar.canvas.height / rect.height)
+  if (px < 0 || py < 0 || px >= avatar.canvas.width || py >= avatar.canvas.height) return false
+  try { return avatar.ctx.getImageData(px, py, 1, 1).data[3] > 8 } catch { return false }
+}
+
+function isPointerInteractive(clientX, clientY) {
+  if (gesture) return true
+  if (!outfitMenu.hidden || !actionMenu.hidden || !contextMenu.hidden) return true
+  const el = document.elementFromPoint(clientX, clientY)
+  if (el?.closest('.tool, .grip-brand, .outfit-menu, .action-menu, .context-menu, .chat-dock')) return true
+  return cursorHitsCharacter(clientX, clientY)
+}
+
+function updateMouseThrough(clientX = null, clientY = null) {
+  if (typeof shell?.setMouseThrough !== 'function') return
+  if (gesture) { setMouseThrough(false); return }
+  const valid = clientX !== null && clientY !== null
+    && Number.isFinite(Number(clientX)) && Number.isFinite(Number(clientY))
+  setMouseThrough(!(valid && isPointerInteractive(Number(clientX), Number(clientY))))
 }
 
 function outfitMeta() {
@@ -401,11 +437,11 @@ petRoot.addEventListener('contextmenu', (event) => {
   if (event.target.closest('#chatDock') || event.target.closest('#contextMenu')) return
   if (event.target.closest('.toolbar, .outfit-menu, .action-menu')) return
   event.preventDefault()
-  const x = Math.min(event.clientX, window.innerWidth - 172)
-  const y = Math.min(event.clientY, window.innerHeight - 252)
+  contextMenu.hidden = false
+  const x = Math.min(event.clientX, window.innerWidth - contextMenu.offsetWidth - 8)
+  const y = Math.min(event.clientY, window.innerHeight - contextMenu.offsetHeight - 8)
   contextMenu.style.left = `${Math.max(8, x)}px`
   contextMenu.style.top = `${Math.max(8, y)}px`
-  contextMenu.hidden = false
 })
 
 contextMenu.addEventListener('click', async (event) => {
@@ -415,7 +451,7 @@ contextMenu.addEventListener('click', async (event) => {
   const act = button.dataset.menu
   if (act === 'chat') await openChatPanel()
   else if (act === 'outfit') { outfitMenu.hidden = false; updateOutfitMenu() }
-  else if (act === 'lie_down' || act === 'tail_wrap') playPose(act)
+  else if (act === 'lie_down' || act === 'tail_wrap' || act === 'stretch') playPose(act)
   else if (act === 'rest') await toggleRest()
   else if (act === 'close') await closePet()
 })
@@ -449,6 +485,11 @@ function connectEvents() {
   } catch {}
 }
 
+if (typeof shell?.setMouseThrough === 'function') {
+  window.addEventListener('pointermove', (event) => updateMouseThrough(event.clientX, event.clientY), { capture: true, passive: true })
+  window.addEventListener('pointerleave', () => updateMouseThrough(null, null))
+}
+
 async function bootAvatar() {
   try {
     const module = await import('/dsh-jingyulang/static/live2d/avatar.js?v=0.1.0')
@@ -462,8 +503,10 @@ async function bootAvatar() {
   avatar.attachPointerEvents(window)
   if (typeof shell?.onCursor === 'function') {
     unsubscribeCursor = shell.onCursor((point) => {
+      const valid = point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))
+      updateMouseThrough(valid ? Number(point.x) : null, valid ? Number(point.y) : null)
       if (!avatar) return
-      if (!point || !Number.isFinite(Number(point.x)) || !Number.isFinite(Number(point.y))) { avatar.setPointer(null); return }
+      if (!valid) { avatar.setPointer(null); return }
       const rect = avatarEl.getBoundingClientRect()
       avatar.setPointer(Number(point.x) - rect.left, Number(point.y) - rect.top)
     })

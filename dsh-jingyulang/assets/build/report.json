@@ -133,9 +133,9 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              730,
+              739,
               1060,
-              1312,
+              1305,
               1690
             ]
           }
@@ -554,7 +554,7 @@
               529,
               1184,
               862,
-              1902
+              1896
             ]
           }
         },
@@ -573,7 +573,7 @@
               1179,
               1184,
               1494,
-              1902
+              1892
             ]
           }
         },
@@ -652,20 +652,44 @@
         },
         "tail_wrap": {
           "id": "tail_wrap",
-          "label": "尾巴绕前",
+          "label": "坐姿抱尾巴",
           "mode": "overlay",
+          "headOffsetY": 1000,
           "available": true,
           "hide": [
             "tail",
+            "body_base",
+            "neck",
+            "costume_base",
+            "costume_overlay",
+            "arm_l",
+            "arm_r",
+            "hand_l",
             "hand_r"
           ],
           "layers": [
+            {
+              "id": "tail_wrap_body",
+              "src": "costume/prince/tail_wrap_body.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
+              "available": true
+            },
             {
               "id": "tail_wrap_tail",
               "src": "character/chibi/poses/tail_wrap_tail.png",
               "attach": "body",
               "motion": "tail_wrap",
-              "depth": 0.45,
+              "depth": 0.25,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_front",
+              "src": "costume/prince/tail_wrap_front.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
               "available": true
             },
             {
@@ -673,7 +697,7 @@
               "src": "character/chibi/poses/tail_wrap_hand.png",
               "attach": "body",
               "motion": "tail_wrap_hand",
-              "depth": 0.7,
+              "depth": 0.25,
               "available": true
             }
           ]
@@ -806,9 +830,9 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              767,
+              774,
               1060,
-              1274,
+              1269,
               1690
             ]
           }
@@ -1325,20 +1349,44 @@
         },
         "tail_wrap": {
           "id": "tail_wrap",
-          "label": "尾巴绕前",
+          "label": "坐姿抱尾巴",
           "mode": "overlay",
+          "headOffsetY": 1000,
           "available": true,
           "hide": [
             "tail",
+            "body_base",
+            "neck",
+            "costume_base",
+            "costume_overlay",
+            "arm_l",
+            "arm_r",
+            "hand_l",
             "hand_r"
           ],
           "layers": [
+            {
+              "id": "tail_wrap_body",
+              "src": "costume/suit/tail_wrap_body.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
+              "available": true
+            },
             {
               "id": "tail_wrap_tail",
               "src": "character/chibi/poses/tail_wrap_tail.png",
               "attach": "body",
               "motion": "tail_wrap",
-              "depth": 0.45,
+              "depth": 0.25,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_front",
+              "src": "costume/suit/tail_wrap_front.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
               "available": true
             },
             {
@@ -1346,7 +1394,7 @@
               "src": "character/chibi/poses/tail_wrap_hand.png",
               "attach": "body",
               "motion": "tail_wrap_hand",
-              "depth": 0.7,
+              "depth": 0.25,
               "available": true
             }
           ]
@@ -1479,9 +1527,9 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              757,
+              765,
               1060,
-              1285,
+              1276,
               1690
             ]
           }
@@ -1998,20 +2046,44 @@
         },
         "tail_wrap": {
           "id": "tail_wrap",
-          "label": "尾巴绕前",
+          "label": "坐姿抱尾巴",
           "mode": "overlay",
+          "headOffsetY": 1000,
           "available": true,
           "hide": [
             "tail",
+            "body_base",
+            "neck",
+            "costume_base",
+            "costume_overlay",
+            "arm_l",
+            "arm_r",
+            "hand_l",
             "hand_r"
           ],
           "layers": [
+            {
+              "id": "tail_wrap_body",
+              "src": "costume/whiteshirt/tail_wrap_body.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
+              "available": true
+            },
             {
               "id": "tail_wrap_tail",
               "src": "character/chibi/poses/tail_wrap_tail.png",
               "attach": "body",
               "motion": "tail_wrap",
-              "depth": 0.45,
+              "depth": 0.25,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_front",
+              "src": "costume/whiteshirt/tail_wrap_front.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
               "available": true
             },
             {
@@ -2019,7 +2091,7 @@
               "src": "character/chibi/poses/tail_wrap_hand.png",
               "attach": "body",
               "motion": "tail_wrap_hand",
-              "depth": 0.7,
+              "depth": 0.25,
               "available": true
             }
           ]
@@ -2152,7 +2224,7 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              778,
+              792,
               1060,
               1264,
               1690
@@ -2589,9 +2661,9 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              1214,
-              1158,
-              1486,
+              1221,
+              1160,
+              1487,
               1889
             ]
           }
@@ -2671,20 +2743,44 @@
         },
         "tail_wrap": {
           "id": "tail_wrap",
-          "label": "尾巴绕前",
+          "label": "坐姿抱尾巴",
           "mode": "overlay",
+          "headOffsetY": 1000,
           "available": true,
           "hide": [
             "tail",
+            "body_base",
+            "neck",
+            "costume_base",
+            "costume_overlay",
+            "arm_l",
+            "arm_r",
+            "hand_l",
             "hand_r"
           ],
           "layers": [
+            {
+              "id": "tail_wrap_body",
+              "src": "costume/bartender/tail_wrap_body.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
+              "available": true
+            },
             {
               "id": "tail_wrap_tail",
               "src": "character/chibi/poses/tail_wrap_tail.png",
               "attach": "body",
               "motion": "tail_wrap",
-              "depth": 0.45,
+              "depth": 0.25,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_front",
+              "src": "costume/bartender/tail_wrap_front.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
               "available": true
             },
             {
@@ -2692,7 +2788,7 @@
               "src": "character/chibi/poses/tail_wrap_hand.png",
               "attach": "body",
               "motion": "tail_wrap_hand",
-              "depth": 0.7,
+              "depth": 0.25,
               "available": true
             }
           ]
@@ -2825,9 +2921,9 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              761,
+              767,
               1060,
-              1279,
+              1246,
               1690
             ]
           }
@@ -3243,10 +3339,10 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              555,
+              550,
               1206,
-              831,
-              1860
+              823,
+              1869
             ]
           }
         },
@@ -3262,10 +3358,10 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              1210,
-              1208,
-              1460,
-              1887
+              1217,
+              1172,
+              1461,
+              1869
             ]
           }
         },
@@ -3344,20 +3440,44 @@
         },
         "tail_wrap": {
           "id": "tail_wrap",
-          "label": "尾巴绕前",
+          "label": "坐姿抱尾巴",
           "mode": "overlay",
+          "headOffsetY": 1000,
           "available": true,
           "hide": [
             "tail",
+            "body_base",
+            "neck",
+            "costume_base",
+            "costume_overlay",
+            "arm_l",
+            "arm_r",
+            "hand_l",
             "hand_r"
           ],
           "layers": [
+            {
+              "id": "tail_wrap_body",
+              "src": "costume/shota/tail_wrap_body.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
+              "available": true
+            },
             {
               "id": "tail_wrap_tail",
               "src": "character/chibi/poses/tail_wrap_tail.png",
               "attach": "body",
               "motion": "tail_wrap",
-              "depth": 0.45,
+              "depth": 0.25,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_front",
+              "src": "costume/shota/tail_wrap_front.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
               "available": true
             },
             {
@@ -3365,7 +3485,7 @@
               "src": "character/chibi/poses/tail_wrap_hand.png",
               "attach": "body",
               "motion": "tail_wrap_hand",
-              "depth": 0.7,
+              "depth": 0.25,
               "available": true
             }
           ]
@@ -3498,9 +3618,9 @@
             "height": 3072,
             "alpha": true,
             "bounds": [
-              757,
+              763,
               1060,
-              1287,
+              1285,
               1690
             ]
           }
@@ -3919,7 +4039,7 @@
               517,
               1182,
               827,
-              2075
+              1874
             ]
           }
         },
@@ -3938,7 +4058,7 @@
               1214,
               1180,
               1489,
-              2075
+              1874
             ]
           }
         },
@@ -4017,20 +4137,44 @@
         },
         "tail_wrap": {
           "id": "tail_wrap",
-          "label": "尾巴绕前",
+          "label": "坐姿抱尾巴",
           "mode": "overlay",
+          "headOffsetY": 1000,
           "available": true,
           "hide": [
             "tail",
+            "body_base",
+            "neck",
+            "costume_base",
+            "costume_overlay",
+            "arm_l",
+            "arm_r",
+            "hand_l",
             "hand_r"
           ],
           "layers": [
+            {
+              "id": "tail_wrap_body",
+              "src": "costume/maleservant/tail_wrap_body.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
+              "available": true
+            },
             {
               "id": "tail_wrap_tail",
               "src": "character/chibi/poses/tail_wrap_tail.png",
               "attach": "body",
               "motion": "tail_wrap",
-              "depth": 0.45,
+              "depth": 0.25,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_front",
+              "src": "costume/maleservant/tail_wrap_front.png",
+              "attach": "body",
+              "motion": "breathe",
+              "depth": 0.25,
               "available": true
             },
             {
@@ -4038,7 +4182,7 @@
               "src": "character/chibi/poses/tail_wrap_hand.png",
               "attach": "body",
               "motion": "tail_wrap_hand",
-              "depth": 0.7,
+              "depth": 0.25,
               "available": true
             }
           ]

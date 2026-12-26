@@ -9,6 +9,18 @@ let win = null
 let dragState = null
 let dragTimer = null
 let cursorTimer = null
+let mouseThrough = null
+
+function setMouseThrough(ignore) {
+  if (!win || win.isDestroyed()) return
+  const next = Boolean(ignore)
+  if (mouseThrough === next) return
+  mouseThrough = next
+  try {
+    if (next) win.setIgnoreMouseEvents(true, { forward: true })
+    else win.setIgnoreMouseEvents(false)
+  } catch {}
+}
 
 function createWindow() {
   const url = process.env.JINGYULANG_URL || ''
@@ -59,11 +71,16 @@ function createWindow() {
     } catch { event.preventDefault() }
   })
   win.once('ready-to-show', () => {
+    // Start fully click-through; the renderer enables hit testing only while
+    // the cursor is over a visible character pixel or a real UI control.
+    win.setIgnoreMouseEvents(true, { forward: true })
+    mouseThrough = true
     win.show()
     startCursorTracking()
   })
   win.on('closed', () => {
     win = null
+    mouseThrough = null
     dragState = null
     if (dragTimer) clearInterval(dragTimer)
     if (cursorTimer) clearInterval(cursorTimer)
@@ -128,9 +145,9 @@ function createWindow() {
             fs.writeFileSync(process.env.JINGYULANG_CAPTURE, image.toPNG())
             console.log('[jingyulang-shell] captured', process.env.JINGYULANG_CAPTURE)
           }
-          const diag = await win.webContents.executeJavaScript(`(() => {
+          const diag = await win.webContents.executeJavaScript(`(async () => {
             const avatar = document.getElementById('avatar');
-            return JSON.stringify({
+            const info = {
               title: document.title,
               avatarState: avatar && avatar.dataset.avatarState,
               avatarAction: avatar && avatar.dataset.avatarAction,
@@ -139,7 +156,9 @@ function createWindow() {
               bodyClass: document.body.className,
               chatOpen: document.body.classList.contains('chat-open'),
               text: document.body.innerText.slice(0, 300),
-            });
+            };
+            try { info.mouseThrough = await window.jingyulangShell?.isMouseThrough?.(); } catch {}
+            return JSON.stringify(info);
           })()`)
           console.log('[jingyulang-shell] diag', diag)
         } catch (err) { console.error('[jingyulang-shell] capture failed', err) }
@@ -185,6 +204,8 @@ ipcMain.handle('jingyulang:set-size', (_event, size) => {
   return win.getBounds()
 })
 ipcMain.handle('jingyulang:get-bounds', () => (win && !win.isDestroyed() ? win.getBounds() : null))
+ipcMain.handle('jingyulang:get-mouse-through', () => mouseThrough)
+ipcMain.on('jingyulang:mouse-through', (_event, ignore) => setMouseThrough(ignore))
 ipcMain.handle('jingyulang:set-position', (_event, pos) => {
   if (!win || win.isDestroyed()) return null
   const b = win.getBounds()

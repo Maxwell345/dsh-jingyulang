@@ -29,7 +29,7 @@ EXPECTED_COSTUMES = ["prince", "suit", "whiteshirt", "bartender", "shota", "male
 EXPECTED_BODIES = {"chibi": 3.0}
 EXPECTED_STATES = [
     "idle_breathe", "blink", "glance", "surprised", "shy", "lie_down",
-    "tail_wrap", "pet_head", "pet_ear", "pet_hand", "pet_tail",
+    "tail_wrap", "stretch", "pet_head", "pet_ear", "pet_hand", "pet_tail",
 ]
 FORBIDDEN_STATES = {"climb", "climb-left", "climb-right", "spin", "turnaround_12", "back_view", "3d"}
 SAFE_PATH = re.compile(r"^[A-Za-z0-9_./-]+$")
@@ -110,7 +110,7 @@ def static_validate(manifest: dict[str, Any]) -> tuple[list[str], list[str]]:
                 bad(f"{body_id}.{key} 路径缺失或不安全")
         if not isinstance(body.get("face"), dict):
             bad(f"{body_id}.face 锚点缺失")
-        for key in ("headCenter", "pivot", "nose", "cheekL", "cheekR", "earL", "earR", "eyeL", "eyeR", "mouth", "tailRoot", "armL", "armR"):
+        for key in ("headCenter", "pivot", "nose", "cheekL", "cheekR", "earL", "earR", "eyeL", "eyeR", "mouth", "tailRoot", "wrapRoot", "armL", "armR"):
             point = (body.get("face") or {}).get(key)
             if not (isinstance(point, list) and len(point) == 2 and all(isinstance(v, (int, float)) for v in point)):
                 bad(f"{body_id}.face.{key} 必须是 [x, y]")
@@ -183,6 +183,10 @@ def static_validate(manifest: dict[str, Any]) -> tuple[list[str], list[str]]:
         bad("poses 缺少 tail_wrap")
     elif poses["tail_wrap"].get("mode") != "overlay":
         bad("tail_wrap 必须是 overlay 姿势")
+    wrap = poses.get("tail_wrap", {})
+    paths = [l.get("src") for l in wrap.get("layers", [])]
+    if paths != ["costume/{costume}/tail_wrap_body.png", "character/{body}/poses/tail_wrap_tail.png", "costume/{costume}/tail_wrap_front.png", "character/{body}/poses/tail_wrap_hand.png"] or not wrap.get("headOffsetY"):
+        bad("抱尾巴需要专属坐姿服装、共用前尾和双手、坐姿头部偏移")
     return errors, warnings
 
 
@@ -277,7 +281,7 @@ def audit(asset_root: Path, manifest: dict[str, Any]) -> dict[str, Any]:
                         missing_parts.append({"kind": "pose", "name": pose_id, "rel": rel})
                 poses[pose_id] = {
                     "id": pose_id, "label": spec.get("label", pose_id), "mode": "overlay",
-                    "available": not overlay_errs, "hide": spec.get("hide", []), "layers": overlay,
+                    "headOffsetY": spec.get("headOffsetY", 0), "available": not overlay_errs, "hide": spec.get("hide", []), "layers": overlay,
                 }
 
         preview_rel = costume.get("preview", "")
@@ -348,7 +352,7 @@ def _write_rig(out: Path, entry: dict[str, Any], manifest: dict[str, Any]) -> No
         "states": manifest["states"], "eyeTracking": manifest.get("eyeTracking"),
         "depthScale": manifest.get("depthScale"),
     }
-    (rig_dir / f"{body_id}--{entry['id']}.json").write_text(json.dumps(rig, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (rig_dir / f"{body_id}--{entry['id']}.json").write_text(json.dumps(rig, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def _preview_html(entries: list[dict[str, Any]]) -> str:
@@ -410,7 +414,7 @@ def build(asset_root: Path, manifest: dict[str, Any], out: Path, report: dict[st
         _write_rig(out, entry, manifest)
     if any(e["coreReady"] for e in report["costumes"]):
         (out / "preview.html").write_text(_preview_html(report["costumes"]), encoding="utf-8")
-    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return errors
 
 
@@ -435,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
         build(asset_root, manifest, args.out.resolve(), report)
     else:
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     complete = bool(report["complete"])
     if args.json:

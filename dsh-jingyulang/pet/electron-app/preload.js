@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('jingyulangShell', {
   setPosition: (x, y) => ipcRenderer.invoke('jingyulang:set-position', { x, y }),
   beginDrag: () => ipcRenderer.send('jingyulang:drag-start'),
   endDrag: () => ipcRenderer.send('jingyulang:drag-end'),
+  setMouseThrough: (ignore) => ipcRenderer.send('jingyulang:mouse-through', Boolean(ignore)),
+  isMouseThrough: () => ipcRenderer.invoke('jingyulang:get-mouse-through'),
   onCursor: (callback) => {
     const listener = (_event, point) => callback(point)
     ipcRenderer.on('jingyulang:cursor', listener)

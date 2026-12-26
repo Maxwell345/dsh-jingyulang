@@ -47,18 +47,6 @@
   749,
   728
  ],
- "character/chibi/poses/tail_wrap_tail.png": [
-  590,
-  1725,
-  916,
-  306
- ],
- "character/chibi/poses/tail_wrap_hand.png": [
-  1366,
-  1834,
-  149,
-  172
- ],
  "character/chibi/body/hand_l.png": [
   536,
   1835,
@@ -197,17 +185,101 @@
   180,
   21
  ],
+ "character/chibi/poses/tail_wrap_tail.png": [
+  295,
+  1953,
+  1305,
+  704
+ ],
+ "character/chibi/poses/tail_wrap_hand.png": [
+  749,
+  2353,
+  559,
+  198
+ ],
+ "costume/prince/tail_wrap_body.png": [
+  473,
+  2048,
+  1025,
+  931
+ ],
+ "costume/prince/tail_wrap_front.png": [
+  473,
+  2219,
+  1025,
+  760
+ ],
+ "costume/suit/tail_wrap_body.png": [
+  473,
+  2048,
+  1021,
+  926
+ ],
+ "costume/suit/tail_wrap_front.png": [
+  473,
+  2219,
+  1021,
+  755
+ ],
+ "costume/whiteshirt/tail_wrap_body.png": [
+  476,
+  2048,
+  1022,
+  931
+ ],
+ "costume/whiteshirt/tail_wrap_front.png": [
+  476,
+  2220,
+  1022,
+  758
+ ],
+ "costume/bartender/tail_wrap_body.png": [
+  468,
+  2048,
+  1032,
+  929
+ ],
+ "costume/bartender/tail_wrap_front.png": [
+  468,
+  2219,
+  1032,
+  758
+ ],
+ "costume/shota/tail_wrap_body.png": [
+  471,
+  2048,
+  1025,
+  929
+ ],
+ "costume/shota/tail_wrap_front.png": [
+  471,
+  2219,
+  1025,
+  758
+ ],
+ "costume/maleservant/tail_wrap_body.png": [
+  469,
+  2048,
+  1024,
+  934
+ ],
+ "costume/maleservant/tail_wrap_front.png": [
+  469,
+  2219,
+  1024,
+  763
+ ],
  "costume/prince/arm_l.png": [
   529,
   1182,
   333,
-  720
+  714
  ],
  "costume/prince/arm_r.png": [
   1179,
   1182,
   315,
-  720
+  714
  ],
  "costume/prince/accessory.png": [
   858,
@@ -222,9 +294,9 @@
   1304
  ],
  "costume/prince/costume_overlay.png": [
-  730,
+  736,
   1060,
-  582,
+  569,
   630
  ],
  "costume/prince/lie_down.png": [
@@ -258,9 +330,9 @@
   1303
  ],
  "costume/suit/costume_overlay.png": [
-  767,
+  774,
   1060,
-  507,
+  495,
   630
  ],
  "costume/suit/lie_down.png": [
@@ -294,9 +366,9 @@
   1302
  ],
  "costume/whiteshirt/costume_overlay.png": [
-  757,
+  765,
   1060,
-  528,
+  511,
   630
  ],
  "costume/whiteshirt/lie_down.png": [
@@ -312,10 +384,10 @@
   734
  ],
  "costume/bartender/arm_r.png": [
-  1214,
-  1155,
-  273,
-  734
+  1221,
+  1160,
+  267,
+  729
  ],
  "costume/bartender/accessory.png": [
   1099,
@@ -330,9 +402,9 @@
   1304
  ],
  "costume/bartender/costume_overlay.png": [
-  778,
+  792,
   1060,
-  486,
+  472,
   630
  ],
  "costume/bartender/lie_down.png": [
@@ -342,16 +414,16 @@
   878
  ],
  "costume/shota/arm_l.png": [
-  554,
+  550,
   1204,
-  277,
-  663
+  273,
+  665
  ],
  "costume/shota/arm_r.png": [
-  1210,
-  1206,
-  250,
-  681
+  1217,
+  1171,
+  244,
+  698
  ],
  "costume/shota/accessory.png": [
   1072,
@@ -366,9 +438,9 @@
   1304
  ],
  "costume/shota/costume_overlay.png": [
-  761,
+  767,
   1060,
-  518,
+  480,
   630
  ],
  "costume/shota/lie_down.png": [
@@ -381,13 +453,13 @@
   517,
   1180,
   310,
-  895
+  694
  ],
  "costume/maleservant/arm_r.png": [
   1214,
   1178,
   275,
-  897
+  696
  ],
  "costume/maleservant/accessory.png": [
   691,
@@ -402,9 +474,9 @@
   1303
  ],
  "costume/maleservant/costume_overlay.png": [
-  757,
+  761,
   1060,
-  530,
+  524,
   630
  ],
  "costume/maleservant/lie_down.png": [

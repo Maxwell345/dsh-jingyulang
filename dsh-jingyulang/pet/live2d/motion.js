@@ -8,13 +8,14 @@ export const ACTION_DURATIONS = Object.freeze({
   shy: 2.2,
   lie_down: 6.0,
   tail_wrap: 4.0,
+  stretch: 3.6,
   pet_head: 1.6,
   pet_ear: 1.1,
   pet_hand: 1.8,
   pet_tail: 1.6,
 })
 
-export const ACTION_STATES = Object.freeze(['surprised', 'shy', 'lie_down', 'tail_wrap', 'pet_head', 'pet_ear', 'pet_hand', 'pet_tail'])
+export const ACTION_STATES = Object.freeze(Object.keys(ACTION_DURATIONS))
 export const VISUAL_STATES = Object.freeze(['idle_breathe', 'blink', 'glance', ...ACTION_STATES])
 export const FORBIDDEN_ACTIONS = Object.freeze(['spin', 'climb-left', 'climb-right', 'climb', 'turnaround', 'turnaround_12', 'back_view', '3d'])
 
@@ -24,8 +25,9 @@ export function clamp01(value) {
   return Math.max(0, Math.min(1, Number(value) || 0))
 }
 
-function envelope(u) {
-  return Math.sin(PI * clamp01(u))
+function smooth(from, to, u) {
+  const v = clamp01((u - from) / (to - from))
+  return v * v * (3 - 2 * v)
 }
 
 /** Deterministic blink (open=1, closed=0) with two uneven blinks per 4.8s cycle. */
@@ -50,12 +52,11 @@ export function sampleMotion(t, options = {}) {
   const active = requested !== 'idle' && elapsed < duration
   const action = active ? requested : 'idle'
   const u = active ? clamp01(elapsed / duration) : 0
-  const wave = active ? envelope(u) : 0
   const amount = options.reducedMotion ? 0.22 : 1
 
   const breath = Math.sin(time * 2.1)
   const base = {
-    time, action, progress: u, duration, active,
+    time, action, progress: u, duration: active ? duration : 0, active,
     breath,
     bodyScaleX: 1 - breath * 0.002 * amount,
     bodyScaleY: 1 + breath * 0.005 * amount,
@@ -75,6 +76,7 @@ export function sampleMotion(t, options = {}) {
     hairLDeg: Math.sin(time * 1.5 + 0.3) * 0.5 * amount,
     hairRDeg: -Math.sin(time * 1.5 + 0.6) * 0.45 * amount,
     tailWrapDeg: 0,
+    reach: 0,
     blush: 0,
     mouth: 'neutral',
     pose: null,
@@ -85,7 +87,6 @@ export function sampleMotion(t, options = {}) {
   }
 
   const add = (key, value) => { base[key] += value * amount }
-  const mul = (key, value) => { base[key] *= 1 + (value - 1) * amount }
 
   if (base.speaking && base.mouth === 'neutral') {
     base.mouth = Math.sin(time * PI * 2 * 4.2) > -0.15 ? 'open' : 'small'
@@ -138,9 +139,8 @@ export function sampleMotion(t, options = {}) {
     }
     case 'tail_wrap': {
       base.pose = 'tail_wrap'
-      add('tailWrapDeg', Math.sin(time * 2.4 + 0.2) * 2.4)
-      add('handRDeg', Math.sin(time * 1.9 + 0.9) * 1.1)
-      add('handRY', Math.sin(time * 1.7) * 1.2)
+      // The hands and tail follow one pivot, so the grip never slides.
+      add('tailWrapDeg', Math.sin(time * 2.4 + 0.2) * 0.52)
       add('headDipPx', 2.5 * swell)
       add('headRotDeg', 1.5 * swell)
       add('earLDeg', -3 * swell)
@@ -148,6 +148,32 @@ export function sampleMotion(t, options = {}) {
       base.blush = 0.35 * swell
       base.eyeOpenMultiplier *= 0.94
       base.mouth = swell > 0.3 ? 'small' : 'neutral'
+      break
+    }
+    case 'stretch': {
+      // Crouch a little, open both arms, hold a long yawn, then exhale.
+      const prep = smooth(0, .1, u) - smooth(.1, .25, u)
+      const reach = smooth(.09, .41, u) - smooth(.67, .98, u)
+      const yawn = smooth(.18, .38, u) - smooth(.61, .82, u)
+      const lean = Math.sin((u - .47) * PI * 3) * reach
+      base.reach = reach
+      // Reduced motion still shows the pose, with very little body sway.
+      const lift = reach * (options.reducedMotion ? 105 : 121) - prep * 4
+      base.armLDeg += lift + 3 * lean * amount
+      base.armRDeg -= lift - 3 * lean * amount
+      add('handLDeg', -9 * reach)
+      add('handRDeg', 9 * reach)
+      add('headRotDeg', 2.4 * lean)
+      add('headDipPx', 3 * prep - 2.2 * reach)
+      add('bodyScaleY', .011 * reach - .012 * prep)
+      add('bodyScaleX', -.012 * reach)
+      add('earLDeg', -6 * yawn)
+      add('earRDeg', 6 * yawn)
+      add('tailDeg', -5 * reach + 3 * lean)
+      base.eyeOpenMultiplier = 1 - yawn
+      if (yawn > .6) base.mouth = 'open'
+      else if (yawn > .12) base.mouth = 'small'
+      else if (u > .75 && u < .95) base.mouth = 'smile'
       break
     }
     case 'pet_head': {

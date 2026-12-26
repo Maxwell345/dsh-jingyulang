@@ -21,7 +21,7 @@
   - 身体部件位于 `body/` 的尾巴与双手，以及各服装目录下的 `arm_l.png`、`arm_r.png`（衣袖）
 - 姿势层（`complete` 必需，缺省时核心分层仍可渲染，但两种姿势不会启用）：
   - `costume/<id>/lie_down.png`（趴姿整图，切换后暂时停止眨眼/追踪）
-  - `character/chibi/poses/tail_wrap_tail.png`、`tail_wrap_hand.png`（绕前的尾巴与摸尾巴的手；启用时隐藏原 `tail`、`hand_r`）
+  - `costume/<id>/tail_wrap_body.png` 和 `tail_wrap_front.png` 分别为坐姿身体和遮在前面的衣袖、膝盖、鞋子。`character/chibi/poses/tail_wrap_tail.png` 是完整鲸尾，`tail_wrap_hand.png` 是放在尾巴上的双手。
 - 共用骨架已按素材校准。后续重绘请同步更新 `face` 的锚点。
 
 ## 眼睛 / 眨眼图层约定

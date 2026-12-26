@@ -72,6 +72,62 @@
         "chibi_shota",
         "chibi_maleservant"
       ]
+    },
+    {
+      "id": "hug_suit",
+      "refs": [
+        "chibi_suit",
+        "hugtail/hugtail.png"
+      ],
+      "prompt": "Use case: identity-preserving pose change. Redraw the exact fully dressed, wholesome three-head chibi boy from first image in the SEATED HUGGING HIS OWN WHALE TAIL POSE shown in second photo. The photo defines the pose and tail routing ONLY. Preserve precisely image 1 design, front face and forward-looking eyes with a calm little expression, navy hair with bright blue streak, fin ears, navy suit, blue tie, whale microphone headset, dark rounded shoes. Single isolated front view sitting on the floor with his bottom down, his two short legs stretched forward slightly splayed, both oval shoe soles facing us visible at the bottom in foreshortening. His ONE continuous blue whale tail is attached at the BACK of his hips, curving out around his RIGHT side as seen by the viewer, makes a clear half circle like a curved blue cushion around that hip then travels LEFTWARD across the FRONT ON HIS LAP. Both little hands placed on TOP of the tail, spaced apart, gently holding it to his belly. At the left end the single forked shiny blue whale fluke curves up beside the LEFT elbow below his cheek. Exactly one tail and one fluke, nothing sticking up behind him. His knees and feet stick out in front below the hugged tail. Make the winding tail path completely obvious, and keep his front torso visible. Wholesome children's book. Ground-level sitting posture, fully visible head to feet, generous margins around hair, ear fins and fluke, square canvas. No cursor, text, lines or UI from reference 2. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements."
+    },
+    {
+      "id": "hug_prince",
+      "refs": [
+        "hug_suit",
+        "chibi_prince"
+      ],
+      "prompt": "Use case identity-preserve seated wardrobe edit. First image is the exact seated art to edit. Keep it EXACTLY identical in square canvas framing, head size, placement, face, hair, little ear fins, bare hands on tail, angle, sitting with both feet facing us, visible dark shoe soles, tail curve rising at viewer left, wrapping around right hip, entire single tail visible. Match original registration pixel for pixel as near as possible. Only change his dress and accessories from the suit to the outfit of reference 2 including shoes. Remove the headset, mic and tie of the first reference. The second image is for clothes only, ignore its pose and tail completely. Keep sitting in EXACT same pose as first. Keep one whale tail, no second tail behind. 12 year old boy, three heads tall, fully clothed, all-ages friendly chibi child character art. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements."
+    },
+    {
+      "id": "hug_shota",
+      "refs": [
+        "hug_suit",
+        "chibi_shota"
+      ],
+      "prompt": "Use case identity-preserve seated wardrobe edit. First image is the exact seated art to edit. Keep it EXACTLY identical in square canvas framing, head size, placement, face, hair, little ear fins, bare hands on tail, angle, sitting with both feet facing us, visible dark shoe soles, tail curve rising at viewer left, wrapping around right hip, entire single tail visible. Match original registration pixel for pixel as near as possible. Only change his dress and accessories from the suit to the outfit of reference 2 including white socks and black shoes. Remove the headset, mic and tie of the first reference. The second image is for clothes only, ignore its pose and tail completely. Keep sitting in EXACT same pose as first. Keep one whale tail, no second tail behind. 12 year old boy, three heads tall, fully clothed, all-ages friendly chibi child character art. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements."
+    },
+    {
+      "id": "hug_whiteshirt",
+      "refs": [
+        "hug_suit",
+        "chibi_whiteshirt"
+      ],
+      "prompt": "Use case identity-preserve seated wardrobe edit. First image is the exact seated art to edit. Keep it EXACTLY identical in square canvas framing, head size, placement, face, hair, little ear fins, bare hands on tail, angle, sitting with both feet facing us, visible dark shoe soles, tail curve rising at viewer left, wrapping around right hip, entire single tail visible. Match original registration pixel for pixel as near as possible. Only change his dress and accessories from the suit to the outfit of reference 2 including shoes. Remove the headset, mic and tie of the first reference. The second image is for clothes only, ignore its pose and tail completely. Keep sitting in EXACT same pose as first. Keep one whale tail, no second tail behind. 12 year old boy, three heads tall, fully clothed, all-ages friendly chibi child character art. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements."
+    },
+    {
+      "id": "hug_bartender",
+      "refs": [
+        "hug_suit",
+        "chibi_bartender"
+      ],
+      "prompt": "Use case identity-preserve seated wardrobe edit. First image is the exact seated art to edit. Keep it EXACTLY identical in square canvas framing, head size, placement, face, hair, little ear fins, bare hands on tail, angle, sitting with both feet facing us, visible dark shoe soles, tail curve rising at viewer left, wrapping around right hip, entire single tail visible. Match original registration pixel for pixel as near as possible. Only change his dress and accessories from the suit to the outfit of reference 2 including shoes. Remove the headset, mic and tie of the first reference. The second image is for clothes only, ignore its pose and tail completely. Keep sitting in EXACT same pose as first. Keep one whale tail, no second tail behind. 12 year old boy, three heads tall, fully clothed, all-ages friendly chibi child character art. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements."
+    },
+    {
+      "id": "hug_maleservant",
+      "refs": [
+        "hug_suit",
+        "chibi_maleservant"
+      ],
+      "prompt": "Use case identity-preserve seated wardrobe edit. First image is the exact seated art to edit. Keep it EXACTLY identical in square canvas framing, head size, placement, face, hair, little ear fins, bare hands on tail, angle, sitting with both feet facing us, visible dark shoe soles, tail curve rising at viewer left, wrapping around right hip, entire single tail visible. Match original registration pixel for pixel as near as possible. Only change his dress and accessories from the suit to the outfit of reference 2 including shoes. Remove the headset, mic and tie of the first reference. The second image is for clothes only, ignore its pose and tail completely. Keep sitting in EXACT same pose as first. Keep one whale tail, no second tail behind. 12 year old boy, three heads tall, fully clothed, all-ages friendly chibi child character art. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements."
+    },
+    {
+      "id": "hug_tail",
+      "refs": [
+        "hug_whiteshirt",
+        "user contour annotations"
+      ],
+      "prompt": "Precise transparent sprite extraction and repair. Reference 1 is the source illustration. Reference 2 has red critique marks and is ONLY a guide to where the obscured contours need correction, do not draw those marks. Give me ONLY THE SINGLE CONTINUOUS CURLED BLUE WHALE TAIL on a transparent background. Remove the entire boy, his hands, clothes, legs, shoes, body, head. Reveal the missing parts beneath them. Preserve reference 1's exact forked fluke on the viewer LEFT with tips pointing upward, luminous cerulean and royal deep blue cel shading, cyan edged highlights, blue ink. The tail curves DOWN out of that fork, sweeps horizontally across the lap to viewer RIGHT, then curls AROUND the right hip and disappears BEHIND the boy, like the smooth hairpin U-turn of a long curled tail. Make that foreshortened turn visibly continuous: front span low and horizontal tapering toward left fluke, far end slightly higher and darker, with a short segment going back behind it toward the center. One single smooth solid silhouette. Continue BOTH upper and lower contours in smooth continuous very gently curving lines where the hands, knees and shoe used to cover the tail. Unbroken, no notches from hand shadows, no interrupted lines, no silhouette of hands or knees or shoes in the tail. Finish the shaft cleanly behind the middle of the front arc. The stalk has ONE connection to ONE fluke on viewer left. No limbs, fingers, no holes, no other objects, no letters, no red marks, no people, no logo or watermark. Landscape 3:2 aspect, clean isolated sprite with a small transparent margin on all four edges."
     }
   ]
 }

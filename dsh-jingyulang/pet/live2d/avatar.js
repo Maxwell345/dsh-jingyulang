@@ -431,7 +431,8 @@ export class AvatarRenderer {
 
   _headCenterCss() {
     if (!this.rig || !this._view) return { x: 0, y: 0 }
-    const [x, y] = this.rig.face.headCenter
+    const [x, cy] = this.rig.face.headCenter
+    const y = cy + (this.action === 'tail_wrap' ? this.rig.poses.tail_wrap.headOffsetY : 0)
     return { x: this._view.ox + x * this._view.sc, y: this._view.oy + y * this._view.sc }
   }
 
@@ -557,9 +558,16 @@ export class AvatarRenderer {
 
     let layers = rig.layers
     const wrapPose = rig.poses?.tail_wrap
-    if (motion.pose === 'tail_wrap' && wrapPose?.available && wrapPose.layers.every((layer) => this.images[layer.src])) {
-      const hide = new Set(wrapPose.hide || [])
-      layers = rig.layers.filter((layer) => !hide.has(layer.id)).concat(wrapPose.layers)
+    let seatY = 0
+    if (motion.pose === 'tail_wrap' && wrapPose?.available && wrapPose.layers.every(layer => this.images[layer.src])) {
+      const [seated, ...foreground] = wrapPose.layers
+      seatY = wrapPose.headOffsetY * sc
+      layers = [seated, ...rig.layers.filter(l => l.attach === 'head'), ...foreground]
+    } else if (motion.reach > 0) {
+      // Lift behind the head, without putting sleeve seams on top of the face.
+      const arms = rig.layers.filter(l => /^(arm|hand)_[lr]$/.test(l.motion))
+      layers = rig.layers.filter(l => !arms.includes(l))
+      layers.splice(layers.findIndex(l => l.id === 'costume_overlay'), 0, ...arms)
     }
 
     const point = (name) => {
@@ -582,21 +590,30 @@ export class AvatarRenderer {
       const depth = depthOverride === null ? Number(layer.depth) || 0 : depthOverride
       ctx.translate(eye.x * maxOffset * depth, eye.y * maxOffset * depth)
       if (layer.attach === 'head') {
-        ctx.translate(headPivot.x, headPivot.y + motion.headY + motion.headDipPx)
+        ctx.translate(headPivot.x, headPivot.y + seatY + motion.headY + motion.headDipPx)
         ctx.rotate(rad(motion.headRotDeg + eye.x * headTurn))
         ctx.translate(-headPivot.x, -headPivot.y)
       }
     }
 
     const applyMotion = (layer) => {
+      if (motion.reach && /^(arm|hand)_[lr]$/.test(layer.motion)) {
+        const left = layer.motion.endsWith('_l')
+        const shoulder = point(left ? 'armL' : 'armR')
+        // A slight bend at mid-lift keeps fingertips inside the canvas.
+        const bend = Math.sin(PI * motion.reach)
+        const lift = motion.reach
+        ctx.translate(shoulder.x + (left ? 87 : -87) * lift * sc, shoulder.y + 55 * lift * sc)
+        ctx.scale(1 - .16 * bend + .15 * lift, 1 + .2 * lift)
+        ctx.translate(-shoulder.x, -shoulder.y)
+      }
       switch (layer.motion) {
         case 'ear_l': rotateAround(ctx, point('earL'), rad(motion.earLDeg)); break
         case 'ear_r': rotateAround(ctx, point('earR'), rad(motion.earRDeg)); break
         case 'tail': rotateAround(ctx, point('tailRoot'), rad(motion.tailDeg)); break
-        case 'tail_wrap': rotateAround(ctx, point('tailRoot'), rad(motion.tailWrapDeg)); break
+        case 'tail_wrap':
         case 'tail_wrap_hand':
-          rotateAround(ctx, point('handR'), rad(motion.handRDeg))
-          ctx.translate(0, motion.handRY * sc * 1.5)
+          rotateAround(ctx, point('wrapRoot'), rad(motion.tailWrapDeg))
           break
         case 'arm_l': rotateAround(ctx, point('armL'), rad(motion.armLDeg)); break
         case 'arm_r': rotateAround(ctx, point('armR'), rad(motion.armRDeg)); break

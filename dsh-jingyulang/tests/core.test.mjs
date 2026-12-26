@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { targetForPointer, EyeTracker } from '../pet/live2d/eye-tracking.js'
+import { sampleMotion, ACTION_DURATIONS } from '../pet/live2d/motion.js'
 import { AvatarRenderer } from '../pet/live2d/avatar.js'
 import { ACTION_TAGS, buildSystemPrompt, dailyPrompt, FRIEND_RULE, emotionGuidance } from '../lib/prompts.js'
 import { friendlyText, LLMClient } from '../lib/llm.js'
@@ -39,7 +40,21 @@ test('六套只换衣服、袖子和配件，全套共用头、手、尾与锚�
     assert.deepEqual(rig.face, rigs[0].face)
     assert.deepEqual(shared(rig), shared(rigs[0]))
     assert.deepEqual(rig.mouths,rigs[0].mouths)
-    assert.deepEqual(rig.poses.tail_wrap,rigs[0].poses.tail_wrap)
+    const pose=rig.poses.tail_wrap
+    assert.ok(pose.available)
+    const [seated, tail, fore, hands]=pose.layers
+    assert.equal(seated.src, 'costume/'+rig.outfit+'/tail_wrap_body.png')
+    assert.equal(fore.src, 'costume/'+rig.outfit+'/tail_wrap_front.png')
+    assert.equal(tail.src, rigs[0].poses.tail_wrap.layers[1].src)
+    assert.equal(hands.src, rigs[0].poses.tail_wrap.layers[3].src)
+    const avatar=new AvatarRenderer()
+    avatar.rig=rig
+    avatar._view={ox:0,oy:0,sc:1}
+    const standing=avatar._headCenterCss()
+    avatar.play('tail_wrap')
+    assert.equal(avatar._headCenterCss().y,standing.y+pose.headOffsetY)
+    assert.ok(avatar._headCenterCss().y > rig.canvas.height/2)
+    assert.ok(rig.states.includes('stretch') && ACTION_TAGS.includes('stretch'))
     assert.ok(rig.poses.lie_down.src.startsWith('costume/'+rig.outfit+'/'))
   }
 })
@@ -107,6 +122,31 @@ test('睡着时趴姿持续保持，醒着的手动姿势会按时回待机', ()
   avatar._advanceAction()
   assert.equal(avatar.action, 'idle')
 })
+test('伸懒腰双臂抬高、闭眼打呵欠、回落，时间采样可复现', () => {
+  const pose = (t,reducedMotion=false) => sampleMotion(t,{action:'stretch',actionElapsed:t,reducedMotion})
+  const peak = pose(1.8)
+  assert.ok(peak.armLDeg>100 && peak.armRDeg < -100)
+  assert.equal(peak.eyeOpen,0)
+  assert.equal(peak.mouth,'open')
+  assert.ok(peak.reach > pose(.8).reach && peak.reach > pose(3.2).reach)
+  assert.ok(pose(1.8,true).armLDeg < peak.armLDeg)
+  assert.deepEqual(pose(1.8),peak)
+  const end=ACTION_DURATIONS.stretch
+  assert.deepEqual(pose(end),sampleMotion(end))
+})
+
+test('抱尾巴缺少坐姿或共用尾巴时不能用站姿替代', () => {
+  for (const i of [0,1,2,3]) {
+    const cfg=catalog.readManifest()
+    cfg.poses.tail_wrap.layers.splice(i,1)
+    assert.ok(validateManifestShape(cfg).errors.length)
+  }
+  const avatar=new AvatarRenderer()
+  avatar.rig={poseSupport:{tail_wrap:false}}
+  assert.equal(avatar.play('tail_wrap'),'idle')
+  assert.equal(avatar.play('stretch'),'stretch')
+})
+
 test('DSH 客户端注册角色房间与图标，并移除自由活动入口', async () => {
   let loaded
   globalThis.window = { __ModuleLoader__: { load: (entry) => { loaded = entry } } }
@@ -135,7 +175,24 @@ test('DSH 客户端注册角色房间与图标，并移除自由活动入口', a
   const petHtml = fs.readFileSync(new URL('../web/pet.html', import.meta.url), 'utf8')
   assert.match(petHtml, /data-action="lie_down"/)
   assert.match(petHtml, /data-action="tail_wrap"/)
+  assert.match(petHtml, /data-action="stretch"/)
+  assert.match(petHtml, /data-menu="stretch"/)
   assert.equal(fs.existsSync(new URL('../web/activity.html', import.meta.url)), false)
+})
+test('桌宠透明区域启用鼠标穿透，只有角色像素和真实控件接收鼠标', () => {
+  const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8')
+  const main = read('../pet/electron-app/main.js')
+  const preload = read('../pet/electron-app/preload.js')
+  const petJs = read('../web/pet.js')
+  const css = read('../web/pet.css')
+  assert.match(main, /setIgnoreMouseEvents\(true, \{ forward: true \}\)/)
+  assert.match(main, /setIgnoreMouseEvents\(false\)/)
+  assert.match(main, /jingyulang:mouse-through/)
+  assert.match(preload, /setMouseThrough/)
+  assert.match(petJs, /function cursorHitsCharacter/)
+  assert.match(petJs, /function updateMouseThrough/)
+  assert.match(css, /body\.electron \.grip \{ display: none; \}/)
+  assert.match(css, /\.bubble \{[^}]*pointer-events: none;/)
 })
 test('即使跨流分块也要在展示前检查完整回复',async t=>{
   const chunks=['只属','于我'].map(content=>'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n').join('')

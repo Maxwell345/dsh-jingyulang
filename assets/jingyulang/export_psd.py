@@ -41,7 +41,19 @@ def write(outfit):
     def fmt(src):return src.format(body=b,costume=cid)
     entries=[(l['id'],fmt(l['src']),False) for l in body['layers']]
     entries.extend(('mouth_'+k,v,True) for k,v in body['mouths'].items() if k!='neutral')
-    entries.extend((l['id'],fmt(l['src']),True) for l in cfg['poses']['tail_wrap']['layers'])
+    seat=cfg['poses']['tail_wrap']
+    # The preview copy lets artists inspect the entire seated pose by toggling
+    # the five hidden tail_wrap layers. Its source remains the common rig.
+    head=Image.new('RGBA',(cfg['canvas']['width'],cfg['canvas']['height']))
+    for l in body['layers']:
+        if l['attach']=='head' or (l['id']=='accessory' and outfit.get('accessoryAttach')=='head'):
+            rel=fmt(l['src'])
+            x,y,_,_=index[rel]
+            head.alpha_composite(Image.open(OUT/'sprites'/rel),(x,y+seat['headOffsetY']))
+    box=head.getbbox()
+    entries.append(('tail_wrap_body',fmt(seat['layers'][0]['src']),True))
+    entries.append(('tail_wrap_head',(box[0],box[1],head.crop(box)),True))
+    entries.extend((l['id'],fmt(l['src']),True) for l in seat['layers'][1:])
     entries.append(('lie_down',fmt(cfg['poses']['lie_down']['sources'][b]),True))
     assemble(cid,entries,Image.open(OUT/outfit['preview']))
 def assemble(cid,entries,preview):

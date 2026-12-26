@@ -26,6 +26,8 @@ export function inferAction(text, zone = '') {
   if (/head|cheek|back/.test(z)) return 'pet_head'
   const s = String(text ?? '')
   if (/吓|惊|突然|跳/.test(s)) return 'surprised'
+  if (/伸(?:个|一伸)?懒腰|伸展一下/.test(s)) return 'stretch'
+  if (/抱(?:住|着|一抱)?(?:自己的)?(?:鲸鱼)?尾巴/.test(s)) return 'tail_wrap'
   if (/趴|躺|困|睡/.test(s)) return 'lie_down'
   if (/尾巴|尾/.test(s)) return 'pet_tail'
   if (/耳|鳍/.test(s)) return 'pet_ear'

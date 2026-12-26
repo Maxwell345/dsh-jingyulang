@@ -4,7 +4,7 @@ import path from 'node:path'
 export const OUTFIT_IDS = ['prince', 'suit', 'whiteshirt', 'bartender', 'shota', 'maleservant']
 export const EXPECTED_STATES = [
   'idle_breathe', 'blink', 'glance', 'surprised', 'shy',
-  'lie_down', 'tail_wrap', 'pet_head', 'pet_ear', 'pet_hand', 'pet_tail',
+  'lie_down', 'tail_wrap', 'stretch', 'pet_head', 'pet_ear', 'pet_hand', 'pet_tail',
 ]
 export const EXPECTED_BODIES = { chibi: 3 }
 const SAFE_RELATIVE = /^[a-zA-Z0-9_./-]+$/
@@ -51,6 +51,7 @@ export function validateManifestShape(manifest) {
       if (!body[key]) fail(`${bodyId}.${key} 路径缺失`)
     }
     if (!body.face) fail(`${bodyId}.face 锚点缺失`)
+    if (!Array.isArray(body.face?.wrapRoot) || body.face.wrapRoot.length !== 2 || !body.face.wrapRoot.every(Number.isFinite)) fail(`${bodyId} 缺少坐姿尾根锚点`)
     if (body.anchorsCalibrated !== true) warnings.push(`${bodyId} 的头部/眼位锚点尚未由美术标记为已校准`)
     const ids = (body.layers || []).map((layer) => layer?.id)
     if (new Set(ids).size !== ids.length) fail(`${bodyId}.layers 存在重复 id`)
@@ -107,7 +108,14 @@ export function validateManifestShape(manifest) {
     if (!manifest.poses?.[poseId]) fail(`poses 缺少 ${poseId}`)
   }
   if (manifest.poses?.lie_down?.mode !== 'full') fail('lie_down 必须是 full 姿势')
-  if (manifest.poses?.tail_wrap?.mode !== 'overlay') fail('tail_wrap 必须是 overlay 姿势')
+  const seat = manifest.poses?.tail_wrap
+  if (seat?.mode !== 'overlay' || !Number.isFinite(seat.headOffsetY) || seat.headOffsetY <= 0 ||
+      !Array.isArray(seat.layers) || seat.layers.map(l => l?.id).join() !== 'tail_wrap_body,tail_wrap_tail,tail_wrap_front,tail_wrap_hand' ||
+      seat.layers[0].src !== 'costume/{costume}/tail_wrap_body.png' ||
+      seat.layers[2].src !== 'costume/{costume}/tail_wrap_front.png' ||
+      [seat.layers[1],seat.layers[3]].some(l => l.src !== `character/{body}/poses/${l.id}.png`)) {
+    fail('抱尾巴需要坐姿服装、共用的前尾和双手、坐姿头部偏移')
+  }
   return { errors, warnings }
 }
 
@@ -238,7 +246,7 @@ export class AssetCatalog {
           for (const layer of overlay) if (!layer.available) missingParts.push({ kind: 'pose', name: poseId, rel: layer.src })
           poses[poseId] = { id: poseId, label: spec.label, mode: 'overlay', available: false, hide: spec.hide || [], layers: overlay.map((l) => ({ ...l, available: false })) }
         } else {
-          poses[poseId] = { id: poseId, label: spec.label, mode: 'overlay', available: true, hide: spec.hide || [], layers: overlay }
+          poses[poseId] = { id: poseId, label: spec.label, mode: 'overlay', available: true, headOffsetY: spec.headOffsetY, hide: spec.hide || [], layers: overlay }
         }
       }
     }

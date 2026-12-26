@@ -114,6 +114,10 @@
           786,
           190,
           147
+        ],
+        "wrapRoot": [
+          1237,
+          2489
         ]
       },
       "mouths": {
@@ -422,28 +426,50 @@
       }
     },
     "tail_wrap": {
-      "label": "尾巴绕前",
+      "label": "坐姿抱尾巴",
       "mode": "overlay",
       "hide": [
         "tail",
+        "body_base",
+        "neck",
+        "costume_base",
+        "costume_overlay",
+        "arm_l",
+        "arm_r",
+        "hand_l",
         "hand_r"
       ],
       "layers": [
+        {
+          "id": "tail_wrap_body",
+          "src": "costume/{costume}/tail_wrap_body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
+        },
         {
           "id": "tail_wrap_tail",
           "src": "character/{body}/poses/tail_wrap_tail.png",
           "attach": "body",
           "motion": "tail_wrap",
-          "depth": 0.45
+          "depth": 0.25
+        },
+        {
+          "id": "tail_wrap_front",
+          "src": "costume/{costume}/tail_wrap_front.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
         },
         {
           "id": "tail_wrap_hand",
           "src": "character/{body}/poses/tail_wrap_hand.png",
           "attach": "body",
           "motion": "tail_wrap_hand",
-          "depth": 0.7
+          "depth": 0.25
         }
-      ]
+      ],
+      "headOffsetY": 1000
     }
   },
   "states": [
@@ -454,6 +480,7 @@
     "shy",
     "lie_down",
     "tail_wrap",
+    "stretch",
     "pet_head",
     "pet_ear",
     "pet_hand",

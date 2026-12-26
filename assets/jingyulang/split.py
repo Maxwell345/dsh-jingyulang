@@ -88,8 +88,6 @@ def head():
     char('ears/ear_l',part(181,265),502,795,259,177)
     char('ears/ear_r',part(437,261),1287,795,259,177)
     char('body/tail',part(337,528),1165,1450,749,728)
-    char('poses/tail_wrap_tail',part(1080,549),590,1725,916,306)
-    char('poses/tail_wrap_hand',part(1352,926),1366,1834,149,172)
     char('body/hand_l',part(1132,945),536,1835,158,195)
     char('body/hand_r',part(1352,926),1346,1835,158,195)
     char('base/neck',cut(a,rect(a,471,617,524,630)).crop((471,617,525,631)),954,995,140,147)
@@ -136,25 +134,51 @@ def outfit(i,entry):
     # Remove the separate fluke and the hands from the clothing, keeping cuff overlap.
     tailx=[622,632,631,640,621,649][i]
     torso &= ~poly(src,[(726,702),(1023,702),(1023,1284),(tailx+14,1159),(tailx-4,1021),(646,1015),(646,993),(722,962)])
+    if i==0:torso &= ~poly(src,[(623,1018),(617,1108),(610,1170),(708,1170),(684,1018)])
     if i==5:torso &= ~poly(src,[(642,989),(648,1050),(662,1090),(645,1110),(655,1140),(747,1150),(752,987)])
     cuff=[(0,977),(273,978),(310,987),(348,997),(352,1002),(343,1070),(0,1070)]
-    if i==4:cuff=[(0,977),(333,977),(348,1024),(335,1071),(0,1071)]
+    if i==4:cuff=[(0,990),(333,990),(348,1024),(335,1071),(0,1071)]
     if i==5:cuff=[(0,967),(276,968),(294,977),(329,984),(339,985),(343,1020),(326,1070),(0,1070)]
     shoulder=[
         [(360,670),(418,698),(389,863),(395,917),(359,964),(344,1016)],
         [(380,677),(393,828),(379,891),(360,934),(347,1004)],
         [(380,680),(406,746),(384,858),(364,923),(347,1007)],
-        [(401,669),(397,809),(384,873),(391,906),(370,916),(349,958),(342,1006)],
-        [(375,678),(403,773),(391,852),(363,934),(345,1005)],
+        [(401,669),(399,810),(384,871),(393,883),(389,905),(376,911),(373,929),(359,944),(357,955),(355,963),(347,1006)],
+        [(375,678),(399,770),(391,853),(384,871),(379,890),(374,900),(366,920),(356,950),(346,988),(341,1005)],
         [(373,679),(395,734),(401,843),(381,904),(358,934),(348,995)]][i]
     for side in 'lr':
         def mirror(pts):return pts if side=='l' else [(990-x,y) for x,y in pts]
         torso &= ~poly(src,mirror(cuff))
         area=poly(src,mirror([(0,620),(shoulder[0][0]-10,619)]+shoulder+[(340,1075),(0,1075)]))
+        if side=='r' and i==4:
+            area=poly(src,[(592,665),(590,785),(598,855),(602,875),(607,900),(614,917),(620,930),(633,960),(643,998),(644,1050),(797,1050),(797,665)])
+        if side=='r' and i==3:
+            area=poly(src,[(592,662),(594,805),(609,871),(603,896),(621,905),(628,922),(617,944),(626,950),(645,1007),(654,1075),(799,1075),(799,662)])
+        # Snap the seam to the transparent slot between torso and forearm.
+        # A one-pixel strip on the wrong side becomes visible when raising an arm.
+        if cid in ('shota','bartender','whiteshirt'):
+            for row in range(860,985):
+                x0,x1=(319,404) if side=='l' else (579,660)
+                gap=np.flatnonzero(src[row,x0:x1,3]<64)
+                if len(gap):
+                    seam=x0+gap[len(gap)//2]
+                    area[row,x0:seam]=255 if side=='l' else 0
+                    area[row,seam:x1]=0 if side=='l' else 255
         sleeve=area&torso
+        if cid=='shota':
+            sleeve[983:]=0
+        # Cuff and hem meet in the standing pose. Keep the cloth of the
+        # apron/coat off the flying hand when the arm swings up.
+        if i==5:
+            sleeve &= ~poly(src,mirror([(344,975),(355,960),(400,958),(407,1110),(297,1110),(333,991)]))
+            sleeve &= ~rect(src,0,987,1023,1100)
+        elif i==0:
+            sleeve &= ~poly(src,mirror([(366,954),(380,951),(414,978),(410,1016),(341,1012)]))
+        _,cc,regions,_=cv.connectedComponentsWithStats(((src[:,:,3]>32)&(sleeve>0)).astype(np.uint8))
+        sleeve &= cv.dilate(np.uint8(cc==1+regions[1:,4].argmax())*255,np.ones((3,3),np.uint8))
         garment('arm_'+side,sleeve)
-        overlap=cv.erode(area,np.ones((15,15),np.uint8))
-        overlap[885:]=area[885:]
+        overlap=cv.erode(area,np.ones((9,9),np.uint8))
+        overlap[738:]=area[738:]
         torso &= ~overlap
     if i==1:
         # Isolate the headset and cable along their dark piping.
@@ -209,6 +233,88 @@ def rest(i):
     pixels[lab!=np.argmax(regions[1:,4])+1]=0
     return Image.fromarray(pixels)
 
+# Map each 1254-square seated cutout to the common neck and floor. The head
+# and its costume accessories are translated by the renderer, never flattened.
+def seated():
+    scale=1.58
+    offset=cfg['poses']['tail_wrap']['headOffsetY']
+    y0=1056+offset
+    def place(x,y):
+        return round(1024+(x-635)*scale),round(y0+(y-660)*scale)
+    body['face']['wrapRoot']=list(place(770,934))
+    def layer(rel,src,m):
+        im=cut(src,cv.GaussianBlur(m,(3,3),.48))
+        crop_at(im,scale,place,lambda *args:emit(rel+'.png',*args))
+
+    # Never trace around the hands or the knees. Keep the entire unobstructed
+    # sprite, including the rear return and both edges of the bend, in one PNG.
+    # One affine registration for the whole tail, including the hidden arcs.
+    # The left fluke rises beside the elbow, the right bend tucks behind the knee.
+    tail=load('hug_tail')
+    tx,ty=place(151,556+.024*(635-151))
+    transform=np.array([[.585*scale,0,tx],[-.024*.585*scale,.505*scale,ty]])
+    warped=cv.warpAffine(tail,transform,size,flags=cv.INTER_CUBIC)
+    char('poses/tail_wrap_tail',Image.fromarray(warped),0,0)
+
+    ref=load('hug_whiteshirt')
+    left=[(463,901),(466,887),(476,870),(493,857),(511,850),(528,850),(544,855),(556,865),(565,883),(568,900),(565,917),(556,928),(548,931),(540,936),(529,937),(521,944),(507,945),(502,942),(494,944),(482,938),(472,925)]
+    right=[(697,917),(697,907),(701,895),(709,884),(719,877),(736,870),(752,865),(770,867),(788,876),(802,893),(811,908),(809,931),(798,950),(784,962),(770,969),(754,969),(749,963),(738,963),(729,955),(719,954),(708,944),(707,938),(698,929)]
+    hands=cv.dilate(poly(ref,left)|poly(ref,right),np.ones((4,4),np.uint8))
+    layer(base+'poses/tail_wrap_hand',ref,hands)
+
+    # Trace the foreground from the actual clothes. Shoes overlap only the
+    # lower contour. Forearms cross the returning arc, with the palms above.
+    for c in cfg['costumes']:
+        cid=c['id']
+        src=load('hug_'+cid)
+        folder='costume/'+cid+'/'
+        neck=[(362,715),(492,704),(568,674),(586,659),(601,645),(671,645),(688,660),(720,678),(787,695),(920,728)]
+        shoulder=poly(src,neck+[(905,778),(858,832),(807,871),(757,890),(662,904),(544,904),(437,880),(423,824),(419,779)])
+        # Do not let the original blue fluke or original hair travel with a sleeve.
+        shoulder &= ~poly(src,[(310,615),(510,615),(504,704),(497,733),(481,754),(449,775),(422,792),(412,830),(310,859)])
+        shoulder &= ~rect(src,528,611,750,655)
+        shoulder &= ~poly(src,[(849,827),(921,818),(908,905),(812,918)])
+        shoulder &= ~cv.erode(hands,np.ones((8,8),np.uint8))
+        hem=[(372,980),(413,944),(464,968),(508,984),(560,1000),(612,1015),(666,1018),(716,1000),(779,989),(843,1010),(920,1063)]
+        lap=poly(src,[(225,997)]+hem+[(997,1090),(990,1253),(230,1253)])
+        layer(folder+'tail_wrap_body',src,shoulder|lap)
+        # Sleeve edge at the outside of the screen-right palm.
+        edge={
+          'prince':[(875,832),(871,876),(856,903),(831,918),(808,930)],
+          'suit':[(871,831),(876,866),(864,891),(843,917),(814,931)],
+          'whiteshirt':[(851,826),(863,858),(850,884),(836,899),(817,925),(805,932)],
+          'bartender':[(866,828),(872,852),(868,876),(850,899),(816,922)],
+          'shota':[(849,831),(835,841),(826,850),(831,871),(825,893),(806,911)],
+          'maleservant':[(872,829),(865,854),(838,875),(829,889),(828,911),(803,915)],
+        }[cid]
+        sleeve=poly(src,[(692,785),(807,764),(852,788)]+edge+[(785,910),(725,886),(698,877)])
+        cuff=poly(src,[(428,796),(530,779),(552,878),(514,900),(466,907),(438,885),(420,855)])
+        knees=[(259,1000),(373,998),(395,1001),(419,985),(446,977),(480,976),(516,989),(539,1004),(596,1027),(649,1028),(683,1019),(732,992),(758,983),(787,981),(819,990),(848,1007),(869,1007),(892,1017),(908,1030),(924,1050),(938,1084)]
+        if cid=='shota':
+            knees[3:9]=[(409,988),(446,975),(488,980),(540,1006),(594,1020),(649,1024)]
+        if cid=='bartender':
+            knees[3:15]=[(435,969),(450,943),(480,944),(486,972),(568,995),(707,994),(747,988),(797,956),(813,931),(844,916),(863,935),(849,968)]
+        if cid=='maleservant':
+            knees[3:15]=[(397,979),(413,954),(449,976),(496,988),(561,1018),(638,1025),(705,997),(768,981),(813,975),(830,988),(839,1006)]
+        legs=poly(src,knees+[(981,1253),(248,1253)])
+        # The dark return of the U passes behind the shirt. Trace the *front*
+        # edge of the new tail under the palms for the overlap at the waist.
+        chest=poly(src,[(531,805),(739,786),(759,862),(708,883),(667,886),
+                        (619,887),(579,887),(552,884)])
+        # Only the knees overlap the front span. Keep the middle of the
+        # lower edge unobstructed between them.
+        if cid not in ('bartender','maleservant'):
+            legs &= ~poly(src,[(422,952),(439,978),(463,977),(480,979),(499,986),(516,998),
+                               (543,1023),(583,1052),(620,1066),(666,1054),(684,1035),
+                               (702,1017),(718,1004),(735,994),(752,986),(770,982),(783,954)])
+        # Follow the trouser edge, rejecting remnants of the flat art's original blue.
+        blue=src[:,:,2].astype(np.int16)
+        red=src[:,:,0].astype(np.int16)
+        if cid not in ('bartender','maleservant'):
+            legs[(blue-red>113)&(blue>155)]=0
+        foreground=(sleeve|cuff|legs|chest)&~cv.erode(hands,np.ones((7,7),np.uint8))
+        layer(folder+'tail_wrap_front',src,foreground)
+
 def assemble(c):
     im=Image.new('RGBA',size)
     for layer in body['layers']:
@@ -219,8 +325,9 @@ def assemble(c):
     assert bounds(im)[1::2]==(96,2976), (c['id'],bounds(im))
 if __name__=='__main__':
     head()
+    seated()
     for i,c in enumerate(cfg['costumes']):
         outfit(i,c)
         assemble(c)
-    (OUT/'manifest.json').write_text(json.dumps(cfg,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
+    (OUT/'manifest.json').write_text(json.dumps(cfg,indent=2,ensure_ascii=False)+'\n',encoding='utf8',newline='\n')
     (OUT/'sprites'/'index.json').write_text(json.dumps(index,indent=1),encoding='utf8')
