@@ -10,6 +10,13 @@ let dragState = null
 let dragTimer = null
 let cursorTimer = null
 let mouseThrough = null
+let contentAnchor = null
+
+function rememberContentAnchor() {
+  if (!win || win.isDestroyed()) { contentAnchor = null; return }
+  const b = win.getBounds()
+  contentAnchor = { centerX: b.x + b.width / 2, bottom: b.y + b.height }
+}
 
 function setMouseThrough(ignore) {
   if (!win || win.isDestroyed()) return
@@ -77,11 +84,13 @@ function createWindow() {
     win.setIgnoreMouseEvents(true, { forward: true })
     mouseThrough = true
     win.show()
+    rememberContentAnchor()
     startCursorTracking()
   })
   win.on('closed', () => {
     win = null
     mouseThrough = null
+    contentAnchor = null
     dragState = null
     if (dragTimer) clearInterval(dragTimer)
     if (cursorTimer) clearInterval(cursorTimer)
@@ -203,6 +212,7 @@ ipcMain.handle('jingyulang:set-size', (_event, size) => {
   const x = Math.min(work.x + work.width - fitW, Math.max(work.x, target.x))
   const y = Math.min(work.y + work.height - fitH, Math.max(work.y, target.y))
   win.setBounds({ x, y, width: fitW, height: fitH }, false)
+  rememberContentAnchor()
   if (fold) dockOrigin = null
   return win.getBounds()
 })
@@ -213,12 +223,13 @@ ipcMain.handle('jingyulang:set-content-height', (_event, value) => {
   if (!Number.isFinite(raw)) return win.getBounds()
   const b = win.getBounds()
   const work = screen.getDisplayMatching(b).workArea
+  if (!contentAnchor) rememberContentAnchor()
+  const anchor = contentAnchor || { centerX: b.x + b.width / 2, bottom: b.y + b.height }
   const height = Math.max(120, Math.min(work.height, Math.round(raw)))
   if (height === b.height) return b
   // Resizing to the visible pose must not make the character jump: keep the
   // bottom edge (toolbar) anchored where it was on the desktop.
-  const bottom = b.y + b.height
-  const y = Math.max(work.y, Math.min(bottom - height, work.y + work.height - height))
+  const y = Math.max(work.y, Math.min(anchor.bottom - height, work.y + work.height - height))
   win.setBounds({ x: b.x, y, width: b.width, height }, false)
   return win.getBounds()
 })
@@ -228,11 +239,12 @@ ipcMain.handle('jingyulang:set-content-width', (_event, value) => {
   if (!Number.isFinite(raw)) return win.getBounds()
   const b = win.getBounds()
   const work = screen.getDisplayMatching(b).workArea
+  if (!contentAnchor) rememberContentAnchor()
+  const anchor = contentAnchor || { centerX: b.x + b.width / 2, bottom: b.y + b.height }
   const width = Math.max(120, Math.min(work.width, Math.round(raw)))
   if (width === b.width) return b
   // Keep the character centered when the empty side margins are trimmed.
-  const center = b.x + b.width / 2
-  const x = Math.max(work.x, Math.min(Math.round(center - width / 2), work.x + work.width - width))
+  const x = Math.max(work.x, Math.min(Math.round(anchor.centerX - width / 2), work.x + work.width - width))
   win.setBounds({ x, y: b.y, width, height: b.height }, false)
   return win.getBounds()
 })
@@ -244,6 +256,7 @@ ipcMain.handle('jingyulang:set-position', (_event, pos) => {
   const x = Math.round(Number(pos?.x))
   const y = Math.round(Number(pos?.y))
   if (Number.isFinite(x) && Number.isFinite(y)) win.setPosition(x, y, false)
+  rememberContentAnchor()
   return win.getBounds()
 })
 
@@ -276,6 +289,7 @@ ipcMain.on('jingyulang:drag-end', () => {
   if (win && !win.isDestroyed() && dragState) {
     const b = win.getBounds()
     win.setBounds({ x: b.x, y: b.y, width: dragState.bounds.width, height: dragState.bounds.height }, false)
+    rememberContentAnchor()
   }
   stopDragTimer()
 })

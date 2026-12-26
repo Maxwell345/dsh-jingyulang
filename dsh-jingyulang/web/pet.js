@@ -244,9 +244,12 @@ function desiredWindowSize() {
     const rect = button.getBoundingClientRect()
     if (rect.width > 1) half = Math.max(half, center - rect.left, rect.right - center)
   }
+  const rawHeight = Math.max(160, Math.min(full.height, Math.ceil(window.innerHeight - top + 8)))
+  const rawWidth = Math.max(120, Math.min(full.width, Math.ceil(half * 2 + 18)))
+  // Even dimensions keep the anchored edges on whole pixels while breathing.
   return {
-    height: Math.max(160, Math.min(full.height, Math.ceil(window.innerHeight - top + 4))),
-    width: Math.max(120, Math.min(full.width, Math.ceil(half * 2 + 10))),
+    height: Math.min(full.height, Math.round(rawHeight / 2) * 2),
+    width: Math.min(full.width, Math.round(rawWidth / 2) * 2),
   }
 }
 
@@ -255,10 +258,10 @@ async function fitWindow() {
   // A fixed-position context menu must not move under the cursor while it is open.
   if (!contextMenu.hidden) return
   const target = desiredWindowSize()
-  if (typeof shell?.setContentHeight === 'function' && Math.abs(Math.round(window.innerHeight) - target.height) > 2) {
+  if (typeof shell?.setContentHeight === 'function' && Math.abs(Math.round(window.innerHeight) - target.height) > 6) {
     try { await shell.setContentHeight(target.height) } catch {}
   }
-  if (typeof shell?.setContentWidth === 'function' && Math.abs(Math.round(window.innerWidth) - target.width) > 2) {
+  if (typeof shell?.setContentWidth === 'function' && Math.abs(Math.round(window.innerWidth) - target.width) > 6) {
     try { await shell.setContentWidth(target.width) } catch {}
   }
 }
@@ -636,4 +639,13 @@ await bootAvatar()
 connectEvents()
 if (params.get('openChat') === '1') await openChatPanel()
 setInterval(() => { refreshState().catch(() => {}) }, 10000)
-setInterval(() => { fitWindow().catch(() => {}) }, 300)
+// Only resizing on action boundaries avoids chasing every breathing frame.
+let lastAvatarAction = null
+setInterval(() => {
+  const action = avatar?.action || null
+  if (action === lastAvatarAction) return
+  lastAvatarAction = action
+  queueFit()
+  setTimeout(queueFit, 320)
+  setTimeout(queueFit, 1000)
+}, 180)
