@@ -11,9 +11,8 @@ import { LLMClient } from './llm.js'
 import { MemoryStore } from './memory.js'
 import { PetService } from './pet.js'
 import { CompanionScheduler } from './schedule.js'
-import { FreeActivities } from './activities.js'
 import { WindowShell } from './window-shell.js'
-import { cleanTextForChannel } from './prompts.js'
+import { ACTION_TAGS, cleanTextForChannel } from './prompts.js'
 import {
   ensureDir, isInside, listFiles, localDateKey, localStamp, makeLogger,
   randomToken, readText, writeJsonAtomic,
@@ -127,7 +126,6 @@ export default {
   name: 'dsh-jingyulang',
   inject: ['webServer', 'connection'],
   apply(ctx) {
-    const STARTED_AT = Date.now()
     let config = loadConfig()
     let paths = ensureDataDirs(config)
     const log = makeLogger(path.join(paths.logs, 'jingyulang.log'))
@@ -173,18 +171,10 @@ export default {
     }
     const sayToPet = (message, actions = ['pet_head']) => broadcast(petClients, { type: 'say', text: message, actions })
     const sayToChat = (message) => broadcast(chatClients, { type: 'message', message })
+    const sayState = () => broadcast(petClients, { type: 'state', state: pet.publicState(), assets: assetsBrief() })
 
     let scheduler
-    let activities
     let reminderTimer = null
-
-    const isBusy = () => {
-      for (const c of memory.convos.values()) {
-        if (c.abort) return true
-        if (Date.now() - (c.lastActivity || 0) < 60000) return true
-      }
-      return false
-    }
 
     const deliverProactive = async (message) => {
       const clean = cleanTextForChannel(message).slice(0, 300)
@@ -214,8 +204,6 @@ export default {
       return true
     }
 
-    const onMissOwner = async (message) => { await deliverProactive(message) }
-
     const checkReminders = async () => {
       if (!scheduler?.isAwake?.() || !config.pet.enabled) return
       const due = memory.dueReminders()
@@ -229,24 +217,11 @@ export default {
       }
     }
 
-    activities = new FreeActivities({
-      getConfig: () => config,
-      llm,
-      memory,
-      pet,
-      windows,
-      isBusy,
-      onSay: (message) => sayToPet(message, ['pet_head']),
-      onMissOwner,
-      lastUserAt: () => memory.lastUserAt() || STARTED_AT,
-      log,
-    })
-
     scheduler = new CompanionScheduler({
       getConfig: () => config,
       onWake: async (reason) => {
         pet.setAsleep(false)
-        if (config.free.enabled) activities.start()
+        sayState()
         sayToPet('……醒了。', ['pet_head'])
         setTimeout(() => checkReminders().catch((err) => log(`[reminder] 检查失败：${err.message}`)), 3000)
         log(`[wake] ${reason}`)
@@ -254,8 +229,8 @@ export default {
       onSleep: async (reason, opts = {}) => {
         petChatOpen = false
         broadcast(petClients, { type: 'close-chat' })
-        activities.stop()
         pet.setAsleep(true)
+        sayState()
         if (!opts.skipFinalize) {
           try { await memory.finalizeAll('sleep') } catch (err) { log(`[sleep] finalizeAll 失败：${err.message}`) }
           try { await memory.finalizeDay(localDateKey()) } catch (err) { log(`[sleep] 全天总结失败（保留材料，醒来后可重试）：${err.message}`) }
@@ -326,10 +301,10 @@ export default {
         const authed = validWindow(req, url) || Boolean(peer && !peer.signal?.aborted)
         try {
           // Pages: a token in the query sets the HttpOnly cookie so subresources and SSE work.
-          if ((p === `${ROUTE}/pet` || p === `${ROUTE}/chat` || p === `${ROUTE}/activity`) && req.method === 'GET') {
+          if ((p === `${ROUTE}/pet` || p === `${ROUTE}/chat`) && req.method === 'GET') {
             if (!authed) { text(res, 403, '鲸鱼郎窗口令牌不正确。请从 DSH「设置 → 鲸鱼郎」重新打开。'); return }
             setTokenCookie(res)
-            const page = p.endsWith('/pet') ? 'pet.html' : p.endsWith('/chat') ? 'chat.html' : 'activity.html'
+            const page = p.endsWith('/pet') ? 'pet.html' : 'chat.html'
             serveFile(res, path.join(WEB, page), { noStore: true })
             return
           }
@@ -344,7 +319,6 @@ export default {
             else if (rel.startsWith('pet/')) { root = PET; sub = rel.slice(4) }
             else if (rel.startsWith('live2d/')) { root = path.join(PET, 'live2d'); sub = rel.slice(7) }
             else if (rel.startsWith('assets/')) { root = ASSETS; sub = rel.slice(7) }
-            else if (rel.startsWith('art/')) { root = paths.art; sub = rel.slice(4) }
             const target = path.resolve(root, sub)
             if (target !== path.resolve(root) && !isInside(root, target)) { json(res, 403, { ok: false, error: '路径越界' }); return }
             if (url.searchParams.get('token') === config.windowToken) setTokenCookie(res)
@@ -463,6 +437,17 @@ export default {
             json(res, 200, r)
             return
           }
+          if (api === '/pet/action' && method === 'POST') {
+            const body = await readJson(req)
+            const action = String(body.action || '')
+            if (!ACTION_TAGS.includes(action)) { json(res, 400, { ok: false, error: '未知动作' }); return }
+            if (!config.pet.enabled) { json(res, 400, { ok: false, error: '桌宠互动已关闭' }); return }
+            if (pet.asleep) { json(res, 409, { ok: false, error: '鲸鱼郎正在休息，先唤醒他。' }); return }
+            const delivered = petClients.size > 0
+            broadcast(petClients, { type: 'play', action })
+            json(res, 200, { ok: true, action, delivered })
+            return
+          }
           if (api === '/pet/outfit' && method === 'POST') {
             const body = await readJson(req)
             json(res, 200, { ok: true, state: pet.setOutfit(String(body.outfit ?? '')) })
@@ -568,32 +553,6 @@ export default {
             return
           }
 
-          if (api === '/activities/status' && method === 'GET') {
-            json(res, 200, { ok: true, activities: activities.status(), works: activities.listWorks() })
-            return
-          }
-          if (api === '/activities/open' && method === 'POST') {
-            const body = await readJson(req).catch(() => ({}))
-            const file = String(body.file || '').trim()
-            if (!file || !isInside(paths.art, file)) { json(res, 400, { ok: false, error: '只能打开自由活动画作目录里的文件' }); return }
-            let stat
-            try { stat = fs.statSync(file) } catch { stat = null }
-            if (!stat?.isFile() || !/\.(svg|png|webp|jpg|jpeg|gif)$/i.test(file)) { json(res, 400, { ok: false, error: '画作不存在' }); return }
-            const opened = windows.openActivity({ view: 'art', file })
-            json(res, 200, { ok: true, opened })
-            return
-          }
-          if (api === '/activities/run' && method === 'POST') {
-            const body = await readJson(req)
-            const r = await activities.run(body.kind || 'auto', { manual: true })
-            json(res, 200, r)
-            return
-          }
-          if (api === '/activity/close' && method === 'POST') {
-            windows.close('activity')
-            json(res, 200, { ok: true, windows: windows.status() })
-            return
-          }
           if (api === '/memory/list' && method === 'GET') {
             json(res, 200, { ok: true, items: memory.memoryList(), paths: paths.root })
             return
@@ -617,8 +576,7 @@ export default {
           if (api === '/open-folder' && method === 'POST') {
             const body = await readJson(req).catch(() => ({}))
             const which = String(body.which || 'root')
-            const dir = which === 'art' ? paths.art
-              : which === 'books' ? activities.bookDir() : which === 'memory' ? paths.memory : paths.root
+            const dir = which === 'memory' ? paths.memory : paths.root
             ensureDir(dir)
             spawn('explorer.exe', [dir], { detached: true, stdio: 'ignore', windowsHide: false }).unref()
             json(res, 200, { ok: true, dir })
@@ -648,15 +606,13 @@ export default {
         schedule: scheduler.status(),
         pet: pet.publicState(),
         windows: windowsStatus,
-        activities: activities.status(),
         llm: { configured: llmKey, baseUrl: config.llm.baseUrl, model: config.llm.model },
         memory: {
           importantBytes: (() => { try { return fs.statSync(paths.important).size } catch { return 0 } })(),
           dailyCount: listFiles(paths.daily, (n) => n.endsWith('.md')).length,
           conversationCount: listFiles(paths.conversationSummaries, (n) => n.endsWith('.md')).length,
-          freeLogToday: Boolean(readText(path.join(paths.freeLog, `${localDateKey()}.md`), '').trim()),
         },
-        paths: { root: paths.root, persona: paths.persona, memory: paths.memory, books: activities.bookDir() },
+        paths: { root: paths.root, persona: paths.persona, memory: paths.memory },
         assets: assetsBrief(),
         now: localStamp(),
         version: PLUGIN_VERSION,
@@ -670,7 +626,6 @@ export default {
       if (reminderTimer) clearInterval(reminderTimer)
       reminderTimer = null
       try { scheduler.stop() } catch {}
-      try { activities.stop() } catch {}
       try { windows.closeAll() } catch {}
       for (const set of [petClients, chatClients]) {
         for (const res of set) { try { res.end() } catch {} }

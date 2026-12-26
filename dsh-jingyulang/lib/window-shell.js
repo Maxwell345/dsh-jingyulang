@@ -191,27 +191,6 @@ export class WindowShell {
     })
   }
 
-  openActivity({ view = 'art', file = '', remaining = 0 } = {}) {
-    // Clicking another work should navigate, not silently reuse the old URL.
-    if (this.windows.get('activity')?.proc && !this.windows.get('activity').proc.killed) {
-      this.close('activity')
-    }
-    let rel = ''
-    try {
-      const root = this.dataPaths(this.getConfig()).root
-      rel = path.relative(root, file).replaceAll('\\', '/')
-    } catch {}
-    return this.openEdge('activity', 'activity', {
-      width: 780,
-      height: 620,
-      x: 260,
-      y: 100,
-      extra: { view, file: rel, remaining: String(remaining) },
-      title: '鲸鱼郎的小世界',
-      topMost: false,
-    })
-  }
-
   close(kind) {
     const entry = this.windows.get(kind)
     if (!entry) return { ok: true, already: true }
@@ -231,7 +210,7 @@ export class WindowShell {
 
   status() {
     const out = {}
-    for (const kind of ['pet', 'chat', 'activity']) {
+    for (const kind of ['pet', 'chat']) {
       out[kind] = Boolean(this.windows.get(kind)?.proc && !this.windows.get(kind).proc.killed)
     }
     return out

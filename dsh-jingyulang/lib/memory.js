@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  appendJsonl, ensureDir, estimateMessages, estimateTokens, listFiles, localDateKey,
+  appendJsonl, estimateMessages, estimateTokens, listFiles, localDateKey,
   localStamp, localTimeKey, readJson, readJsonl, readText, safeName, stripCodeFence, truncate,
   writeJsonAtomic, writeTextAtomic,
 } from './util.js'
@@ -393,13 +393,11 @@ export class MemoryStore {
   async finalizeDay(date = localDateKey()) {
     const p = this.paths()
     const convFiles = listFiles(p.conversationSummaries, (n) => n.startsWith(date) && n.endsWith('.md')).sort()
-    const freeFile = path.join(p.freeLog, `${date}.md`)
-    const freeLog = readText(freeFile, '')
-    if (!convFiles.length && !freeLog.trim()) return null
+    if (!convFiles.length) return null
     const conversations = convFiles.map((f) => `### ${path.basename(f, '.md')}\n${readText(f, '')}`).join('\n\n')
     const r = await this.llm.call([
       { role: 'system', content: '你在写鲸鱼郎的全天总结日记。保留具体细节，不要编造。' },
-      { role: 'user', content: dailyPrompt({ date, conversations, freeLog }) },
+      { role: 'user', content: dailyPrompt({ date, conversations }) },
     ], { maxTokens: 1800, temperature: 0.7 })
     const text = stripCodeFence(r.text)
     const out = path.join(p.daily, `${date}.md`)
@@ -407,8 +405,7 @@ export class MemoryStore {
     for (const f of convFiles) {
       try { fs.rmSync(f, { force: true }) } catch {}
     }
-    try { fs.rmSync(freeFile, { force: true }) } catch {}
-    this.log(`[memory] 全天总结已写入 ${out}，已清理 ${convFiles.length} 份单轮总结和自由活动日志`)
+    this.log(`[memory] 全天总结已写入 ${out}，已清理 ${convFiles.length} 份单轮总结`)
     return out
   }
 
@@ -506,7 +503,7 @@ export class MemoryStore {
       const st = safeStat(f)
       items.push({ kind: 'important', name: path.basename(f), path: rel(f), bytes: st.size, mtime: st.mtime })
     }
-    for (const [kind, dir] of [['daily', p.daily], ['conversation', p.conversationSummaries], ['free', p.freeLog]]) {
+    for (const [kind, dir] of [['daily', p.daily], ['conversation', p.conversationSummaries]]) {
       for (const f of listFiles(dir, (n) => n.endsWith('.md'))) {
         const st = safeStat(f)
         items.push({ kind, name: path.basename(f), path: rel(f), bytes: st.size, mtime: st.mtime })
@@ -523,21 +520,6 @@ export class MemoryStore {
     return readText(target, '')
   }
 
-  appendFreeLog(entry) {
-    const p = this.paths()
-    const date = localDateKey()
-    const file = path.join(p.freeLog, `${date}.md`)
-    ensureDir(path.dirname(file))
-    if (!fs.existsSync(file)) {
-      writeTextAtomic(file, `# 自由活动日志 · ${date}\n\n`)
-    }
-    fs.appendFileSync(file, `\n## ${localTimeKey()}\n\n${entry}\n`, 'utf8')
-    return file
-  }
-
-  freeLogToday() {
-    return readText(path.join(this.paths().freeLog, `${localDateKey()}.md`), '')
-  }
 }
 
 function safeStat(file) {

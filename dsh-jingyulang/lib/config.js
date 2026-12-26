@@ -8,7 +8,7 @@ import {
 import { OUTFIT_IDS } from './assets.js'
 
 export const PLUGIN_NAME = 'dsh-jingyulang'
-export const CONFIG_VERSION = 1
+export const CONFIG_VERSION = 2
 
 export const DSH_HOME = process.env.DSH_HOME || path.join(os.homedir(), '.dsh')
 export const CONFIG_DIR = path.join(DSH_HOME, 'jingyulang')
@@ -72,10 +72,6 @@ export const DEFAULT_CONFIG = {
     enabled: true,
     wake: '07:30',
     sleep: '22:30',
-    freeEnabled: true,
-    freeMinGapMin: 25,
-    freeMaxGapMin: 55,
-    missOwnerAfterMin: 120,
   },
   memory: {
     maxDailyRead: 7,
@@ -85,19 +81,6 @@ export const DEFAULT_CONFIG = {
     importantCompressAtChars: 5600,
     keepConversationFiles: true,
     consolidateAfterDays: 14,
-  },
-  free: {
-    enabled: true,
-    booksDir: '',
-    keepDays: 14,
-    maxCodeBytes: 262144,
-    activities: {
-      draw: true,
-      readBook: true,
-      appreciate: true,
-      clean: true,
-      missOwner: true,
-    },
   },
   ui: {
     theme: 'auto',
@@ -126,8 +109,19 @@ export function loadConfig() {
   // old deepseek-chat setting cannot keep the pet on a different route.
   const hadOtherModel = cfg.llm?.model !== 'deepseek-flash'
   cfg.llm.model = 'deepseek-flash'
-  const hadSmallCodeLimit = Number(cfg.free?.maxCodeBytes) !== 262144
-  if (cfg.free) cfg.free.maxCodeBytes = 262144
+  const hadVersion = cfg.version !== CONFIG_VERSION
+  cfg.version = CONFIG_VERSION
+  const hadFreeConfig = Boolean(user?.free)
+    || ['freeEnabled', 'freeMinGapMin', 'freeMaxGapMin', 'missOwnerAfterMin'].some((key) => Object.hasOwn(user?.schedule || {}, key))
+  // The free-activities feature was removed. Drop its settings on load; old
+  // runtime folders are left untouched rather than deleting user data.
+  delete cfg.free
+  if (cfg.schedule) {
+    delete cfg.schedule.freeEnabled
+    delete cfg.schedule.freeMinGapMin
+    delete cfg.schedule.freeMaxGapMin
+    delete cfg.schedule.missOwnerAfterMin
+  }
   // QQ support was removed; drop stale fields and scrub old tokens from disk.
   const hadRemovedSections = Boolean(user?.qq || user?.voice || user?.owner?.qq || user?.self?.qq)
   if (cfg.pet) { delete cfg.pet.body; delete cfg.pet.headUnits }
@@ -142,7 +136,7 @@ export function loadConfig() {
   if (!cfg.windowToken || typeof cfg.windowToken !== 'string') {
     cfg.windowToken = randomToken(24)
     try { writeJsonAtomic(CONFIG_FILE, cfg, 0o600) } catch {}
-  } else if (hadRemovedSections || hadOtherModel || hadSmallCodeLimit || hadOldOutfit) {
+  } else if (hadRemovedSections || hadOtherModel || hadOldOutfit || hadFreeConfig || hadVersion) {
     try { writeJsonAtomic(CONFIG_FILE, cfg, 0o600) } catch {}
   }
   return cfg
@@ -168,12 +162,8 @@ export function dataPaths(cfg) {
     important: path.join(root, '记忆卡', '重要信息记忆.md'),
     daily: path.join(root, '记忆卡', '全天总结日记'),
     conversationSummaries: path.join(root, '记忆卡', '单轮对话总结日记'),
-    freeLog: path.join(root, '记忆卡', '自由活动日志'),
     temp: path.join(root, '记忆卡', '临时记忆'),
     conversations: path.join(root, '对话历史'),
-    free: path.join(root, '自由活动'),
-    art: path.join(root, '自由活动', '画'),
-    books: path.join(root, '书'),
     logs: path.join(root, '日志'),
     state: path.join(root, '状态.json'),
     edge: path.join(root, '窗口缓存'),
@@ -183,8 +173,8 @@ export function dataPaths(cfg) {
 
 export function ensureDataDirs(cfg) {
   const p = dataPaths(cfg)
-  for (const d of [p.root, p.memory, p.daily, p.conversationSummaries, p.freeLog, p.temp,
-    p.conversations, p.free, p.art, p.books, p.logs, p.edge, p.exports]) {
+  for (const d of [p.root, p.memory, p.daily, p.conversationSummaries, p.temp,
+    p.conversations, p.logs, p.edge, p.exports]) {
     ensureDir(d)
   }
   if (!fs.existsSync(p.important)) {
@@ -194,11 +184,6 @@ export function ensureDataDirs(cfg) {
   if (!fs.existsSync(p.persona)) {
     writeTextAtomic(p.persona,
       '# 人设人格卡（固定）\n\n> 第一次请在这里写下鲸鱼郎是谁。保存后，再修改必须连续确认三次。\n\n')
-  }
-  const booksReadme = path.join(p.books, '把书放这里.txt')
-  if (!fs.existsSync(booksReadme)) {
-    writeTextAtomic(booksReadme,
-      '把你想让鲸鱼郎读的 .txt 文件放进这个文件夹。\n他只会读，不会删除这里的任何书。\n\n他的画在「自由活动」文件夹里。\n')
   }
   return p
 }
@@ -289,10 +274,10 @@ export function applyIncoming(current, incoming) {
   if (timeToMinutes(next.schedule.wake, -1) < 0 || timeToMinutes(next.schedule.sleep, -1) < 0) {
     throw new Error('作息时间格式应为 HH:MM')
   }
-  next.schedule.freeEnabled = asBool(next.schedule?.freeEnabled, true)
-  next.schedule.freeMinGapMin = Math.round(asNumber(next.schedule?.freeMinGapMin, 25, 5, 240))
-  next.schedule.freeMaxGapMin = Math.round(asNumber(next.schedule?.freeMaxGapMin, 55, next.schedule.freeMinGapMin + 1, 480))
-  next.schedule.missOwnerAfterMin = Math.round(asNumber(next.schedule?.missOwnerAfterMin, 120, 20, 1440))
+  delete next.schedule.freeEnabled
+  delete next.schedule.freeMinGapMin
+  delete next.schedule.freeMaxGapMin
+  delete next.schedule.missOwnerAfterMin
 
   next.memory.maxDailyRead = Math.round(asNumber(next.memory?.maxDailyRead, 7, 1, 60))
   next.memory.maxDailyChars = Math.round(asNumber(next.memory?.maxDailyChars, 9000, 1000, 40000))
@@ -307,17 +292,7 @@ export function applyIncoming(current, incoming) {
   next.memory.keepConversationFiles = asBool(next.memory?.keepConversationFiles, true)
   next.memory.consolidateAfterDays = Math.round(asNumber(next.memory?.consolidateAfterDays, 14, 7, 90))
 
-  next.free.enabled = asBool(next.free?.enabled, true)
-  next.free.booksDir = asString(next.free?.booksDir, '').trim()
-  next.free.keepDays = Math.round(asNumber(next.free?.keepDays, 14, 1, 365))
-  next.free.maxCodeBytes = Math.round(asNumber(next.free?.maxCodeBytes, 262144, 1024, 262144))
-  delete next.free.maxGameMinutesPerDay
-  delete next.free.allowPython
-  delete next.free.activities.codeGame
-  delete next.free.activities.playGame
-  for (const k of Object.keys(DEFAULT_CONFIG.free.activities)) {
-    next.free.activities[k] = asBool(next.free?.activities?.[k], DEFAULT_CONFIG.free.activities[k])
-  }
+  delete next.free
 
   next.ui.theme = ['auto', 'dark', 'light'].includes(next.ui?.theme) ? next.ui.theme : 'auto'
   return next

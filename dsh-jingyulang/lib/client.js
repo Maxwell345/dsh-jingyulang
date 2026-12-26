@@ -26,12 +26,18 @@ window.__ModuleLoader__.load({
       { id: 'maleservant', name: '小男仆', body: 'chibi', headUnits: 3 },
     ]
     const BODY_LABEL = { chibi: '三头身 Q 版' }
-    const KIND_LABEL = { important: '重要', daily: '全天', conversation: '单轮', free: '自由活动' }
+    const KIND_LABEL = { important: '重要', daily: '全天', conversation: '单轮' }
     const QUICK_TOUCH = [
       { zone: 'head', label: '摸头', icon: 'hand' },
       { zone: 'ear-l', label: '碰耳鳍', icon: 'ear' },
       { zone: 'hand-r', label: '击掌', icon: 'hand' },
       { zone: 'tail', label: '摸尾巴', icon: 'tail' },
+    ]
+    const POSE_ACTIONS = [
+      { action: 'surprised', label: '吃惊', icon: 'spark' },
+      { action: 'shy', label: '害羞', icon: 'face' },
+      { action: 'lie_down', label: '趴一会儿', icon: 'moon' },
+      { action: 'tail_wrap', label: '抱尾巴', icon: 'tail' },
     ]
 
     const clone = (value) => JSON.parse(JSON.stringify(value))
@@ -237,8 +243,8 @@ window.__ModuleLoader__.load({
 .jl-btn:active:not(:disabled) { transform: translateY(1px); }
 .jl-btn:focus-visible, .jl-input:focus-visible, .jl-textarea:focus-visible, .jl-switch:focus-visible, .jl-tab:focus-visible, .jl-outfit:focus-visible, .jl-memory-item:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .jl-btn:disabled { opacity: .52; cursor: default; }
-.jl-btn-primary { border-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); }
-.jl-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 86%, var(--dsw-alias-label-primary)); border-color: var(--dsw-alias-brand-primary); }
+.jl-btn-primary { border-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent); }
+.jl-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-layer-2)); border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary); }
 .jl-btn-ghost { border-color: transparent; background: transparent; color: var(--dsw-alias-label-secondary); }
 .jl-btn-ghost:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); }
 .jl-btn-danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 42%, var(--dsw-alias-border-l2)); background: transparent; }
@@ -280,6 +286,8 @@ window.__ModuleLoader__.load({
 .jl-meter-fill.affection { background: var(--dsw-alias-brand-primary); }
 .jl-meter-fill.energy { background: var(--dsw-alias-state-success-primary); }
 .jl-touch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.jl-subhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 7px; }
+.jl-subhead-title { color: var(--dsw-alias-label-primary); font-size: 12px; font-weight: 600; line-height: 1.5; }
 .jl-touch { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 6px 4px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 11px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-size: 11.5px; line-height: 1.3; cursor: pointer; }
 .jl-touch:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, var(--dsw-alias-bg-layer-2)); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, var(--dsw-alias-border-l1)); }
 .jl-touch:disabled { opacity: .5; cursor: default; }
@@ -301,7 +309,7 @@ window.__ModuleLoader__.load({
 .jl-outfit-state i { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: var(--dsw-alias-state-warn-primary); }
 .jl-outfit-state.is-ready i { background: var(--dsw-alias-state-success-primary); }
 .jl-outfit-state.is-complete i { background: var(--dsw-alias-brand-primary); }
-.jl-outfit-active-mark { position: absolute; right: 7px; top: 7px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); }
+.jl-outfit-active-mark { position: absolute; right: 7px; top: 7px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
 .jl-art-banner { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.7; }
 .jl-art-banner.is-warn { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 36%, var(--dsw-alias-border-l1)); }
 .jl-art-banner svg { margin-top: 2px; color: var(--dsw-alias-state-warn-primary); }
@@ -329,8 +337,8 @@ window.__ModuleLoader__.load({
 .jl-switch-desc { color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.6; }
 .jl-switch { position: relative; flex: 0 0 auto; width: 38px; height: 22px; padding: 0; margin-top: 1px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-2); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
 .jl-switch-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--dsw-alias-label-secondary); transition: transform .15s ease, background .15s ease; }
-.jl-switch.is-on { border-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-brand-primary); }
-.jl-switch.is-on .jl-switch-knob { transform: translateX(16px); background: var(--dsw-alias-bg-base); }
+.jl-switch.is-on { border-color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 36%, var(--dsw-alias-bg-layer-2)); }
+.jl-switch.is-on .jl-switch-knob { transform: translateX(16px); background: var(--dsw-alias-label-primary); }
 .jl-switch:disabled { opacity: .5; cursor: default; }
 .jl-note { margin: 10px 0 0; color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.7; }
 .jl-notice { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
@@ -516,6 +524,12 @@ window.__ModuleLoader__.load({
         if (res.degraded) notify('warn', '模型暂时没有回复，已用本地台词兜底。')
         refreshStatus().catch(() => {})
       })
+      const sendAction = (action) => run(`action:${action}`, async () => {
+        const res = await api('/pet/action', { method: 'POST', body: { action } })
+        const label = POSE_ACTIONS.find((item) => item.action === action)?.label || action
+        if (res.delivered) notify('success', `已让桌宠播放「${label}」。`)
+        else notify('warn', '桌宠窗口未打开，先点「打开桌宠」再试。')
+      })
 
       const saveDraft = () => run('save-config', async () => {
         const res = await api('/config', { method: 'POST', body: { config: draft } })
@@ -568,7 +582,7 @@ window.__ModuleLoader__.load({
         setMemoryPreview({ name: item.name, text: res.text || '（空）' })
       })
       const finalizeDay = () => run('finalize-day', async () => {
-        if (!window.confirm('整理今天？\n会把今天的单轮总结与自由活动日志合成全天总结日记。')) return
+        if (!window.confirm('整理今天？\n会把今天的单轮对话总结合成「全天总结日记」。')) return
         const res = await api('/memory/finalize-day', { method: 'POST', body: {} })
         await loadMemoryData()
         notify(res.file ? 'success' : 'info', res.file ? '全天总结写好了。' : '今天还没有可整理的材料。')
@@ -579,12 +593,6 @@ window.__ModuleLoader__.load({
         await loadMemoryData()
         notify('success', res.compressed ? `压缩了 ${res.compressed} 份旧日记。` : '还没有超过期限的旧日记。')
       })
-      const runActivity = (kind) => run(`activity:${kind}`, async () => {
-        const res = await api('/activities/run', { method: 'POST', body: { kind } })
-        notify(res.ok ? 'success' : 'error', res.ok ? (res.say || '做完了。') : (res.error || '没做成。'))
-        refreshStatus().catch(() => {})
-      })
-
       const rootStyle = h('style', null, CSS)
       if (loading) {
         return h(React.Fragment, null, rootStyle,
@@ -641,6 +649,21 @@ window.__ModuleLoader__.load({
                 key: item.zone, type: 'button', className: 'jl-touch', disabled: busyAny || pet.asleep === true,
                 onClick: () => quickTouch(item.zone), title: item.label,
               }, h(Icon, { name: item.icon, size: 20 }), item.label))),
+              h('div', { className: 'jl-subhead' },
+                h('span', { className: 'jl-subhead-title' }, '动作与姿势'),
+                h('span', { className: 'jl-field-hint' }, pet.asleep ? '睡着时一直趴着' : '在桌宠窗口里播放')),
+              h('div', { className: 'jl-touch-grid' }, POSE_ACTIONS.map((item) => {
+                const disabled = busyAny || pet.asleep || !status.windows?.pet
+                const title = pet.asleep ? '先唤醒鲸鱼郎' : !status.windows?.pet ? '先打开桌宠窗口' : item.label
+                return h('button', {
+                  key: item.action, type: 'button', className: 'jl-touch', disabled,
+                  onClick: () => sendAction(item.action), title,
+                }, h(Icon, { name: item.icon, size: 20 }), busy === `action:${item.action}` ? '播放中…' : item.label)
+              })),
+              h('p', { className: 'jl-note' },
+                pet.asleep
+                  ? '现在是睡眠趴姿，会一直保持到醒来；醒来后可以手动点「趴一会儿」或「抱尾巴」。'
+                  : '「趴一会儿」约 6 秒后自动回待机，「抱尾巴」约 4 秒；它们不会改变睡眠状态。'),
               h('p', { className: 'jl-note' }, pet.totalTouches ? `已经一起打过 ${pet.totalTouches} 次招呼。` : '轻轻摸一下，他会记得吗？')))))
 
       const renderOutfits = () => h(Card, {
@@ -669,37 +692,20 @@ window.__ModuleLoader__.load({
               h('div', { className: 'jl-grid', style: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' } },
                 h(Field, { label: '一句话停留（毫秒）' }, h(Input, { type: 'number', value: field('pet.speechMs'), min: 2000, max: 30000, step: 500, onChange: (v) => setField('pet.speechMs', v) })),
                 h(Field, { label: '连续抚摸回应冷却（毫秒）' }, h(Input, { type: 'number', value: field('pet.touchCooldownMs'), min: 150, max: 3000, step: 50, onChange: (v) => setField('pet.touchCooldownMs', v) })))),
-            h(Card, { title: '自由活动', desc: '醒着且不忙时，他会自己画画、读书、整理旧作，或发来一条克制的消息。' },
-              h(SwitchRow, { label: '启用自由活动总开关', checked: Boolean(field('free.enabled')), onChange: (v) => setField('free.enabled', v) }),
-              ['draw', 'readBook', 'appreciate', 'clean', 'missOwner'].map((kind) => h(SwitchRow, {
-                key: kind, label: ({ draw: '画画', readBook: '读书', appreciate: '欣赏旧画', clean: '整理作品', missOwner: '主动惦记你' })[kind],
-                checked: Boolean(field(`free.activities.${kind}`)), onChange: (v) => setField(`free.activities.${kind}`, v),
-              })),
-              h('div', { className: 'jl-actions-row' },
-                h('div', { className: 'jl-inline' },
-                  h(Button, { kind: 'small', onClick: () => runActivity('draw'), disabled: busyAny }, '画一幅'),
-                  h(Button, { kind: 'small', onClick: () => runActivity('readBook'), disabled: busyAny }, '读一本书'),
-                  h(Button, { kind: 'small', onClick: () => runActivity('appreciate'), disabled: busyAny }, '看旧画'),
-                  h(Button, { kind: 'small', onClick: () => runActivity('clean'), disabled: busyAny }, '整理旧作'))),
-              h('p', { className: 'jl-note' }, `今日自由活动日志：${status.memory?.freeLogToday ? '已有' : '还没有'}。`))),
+            h(Card, { title: '数据位置', desc: '所有设置都保存在插件自己的配置里，不修改 DSH 主设置。' },
+              h('div', { className: 'jl-inline' },
+                h(Button, { kind: 'ghost', icon: 'folder', onClick: () => openFolder('root'), disabled: busyAny }, '打开数据目录'),
+                h(Button, { kind: 'ghost', icon: 'folder', onClick: () => openFolder('memory'), disabled: busyAny }, '打开记忆目录')),
+              h('p', { className: 'jl-note' }, `人设、重要信息记忆、全天总结和对话历史都在 ${status.paths?.root || '数据目录'}。`))),
           h('div', { className: 'jl-col' },
             h(Card, { title: '作息与生物钟', desc: '休息时会合上聊天、整理当天记忆；手动唤醒可以压住生物钟 10 分钟。' },
               h(SwitchRow, { label: '启用作息', desc: '关闭 = 一直醒着。', checked: Boolean(field('schedule.enabled')), onChange: (v) => setField('schedule.enabled', v) }),
               h('div', { className: 'jl-grid', style: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' } },
                 h(Field, { label: '醒来时间' }, h(Input, { type: 'time', value: field('schedule.wake'), onChange: (v) => setField('schedule.wake', v) })),
-                h(Field, { label: '睡觉时间' }, h(Input, { type: 'time', value: field('schedule.sleep'), onChange: (v) => setField('schedule.sleep', v) }))),
-              h(SwitchRow, { label: '允许作息内自由活动', checked: Boolean(field('schedule.freeEnabled')), onChange: (v) => setField('schedule.freeEnabled', v) }),
-              h('div', { className: 'jl-grid', style: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' } },
-                h(Field, { label: '活动最短间隔（分钟）' }, h(Input, { type: 'number', value: field('schedule.freeMinGapMin'), min: 5, max: 240, onChange: (v) => setField('schedule.freeMinGapMin', v) })),
-                h(Field, { label: '活动最长间隔（分钟）' }, h(Input, { type: 'number', value: field('schedule.freeMaxGapMin'), min: 6, max: 480, onChange: (v) => setField('schedule.freeMaxGapMin', v) })),
-                h(Field, { label: '多久没消息会惦记你（分钟）' }, h(Input, { type: 'number', value: field('schedule.missOwnerAfterMin'), min: 20, max: 1440, onChange: (v) => setField('schedule.missOwnerAfterMin', v) })),
-                h(Field, { label: '旧作品保留天数' }, h(Input, { type: 'number', value: field('free.keepDays'), min: 1, max: 365, onChange: (v) => setField('free.keepDays', v) })))),
-            h(Card, { title: '活动范围与数据', desc: '所有参数都保存在插件自己的配置里，不修改 DSH 主设置。' },
-              h('div', { className: 'jl-inline' },
-                h(Button, { kind: 'ghost', icon: 'folder', onClick: () => openFolder('root'), disabled: busyAny }, '打开数据目录'),
-                h(Button, { kind: 'ghost', icon: 'folder', onClick: () => openFolder('books'), disabled: busyAny }, '打开书目录'),
-                h(Button, { kind: 'ghost', icon: 'folder', onClick: () => openFolder('art'), disabled: busyAny }, '打开画作目录')),
-              h('p', { className: 'jl-note' }, `人设、记忆、画作和日志都在 ${status.paths?.root || '数据目录'}。`)))),
+                h(Field, { label: '睡觉时间' }, h(Input, { type: 'time', value: field('schedule.sleep'), onChange: (v) => setField('schedule.sleep', v) })))),
+            h(Card, { title: '约定提醒与记忆', desc: '主动消息不再随机触发，只保留你明确约好的提醒。' },
+              h('p', { className: 'jl-note', style: { marginTop: 0 } }, '醒着时会检查重要信息里的日期约定，并通过桌宠聊天提醒你。'),
+              h('p', { className: 'jl-note' }, '休息时会整理当天的单轮对话总结；「整理今天」「压缩旧日记」仍可在「人格与记忆」里手动操作。')))),
         h('div', { className: 'jl-actions-row' },
           h('span', { className: 'jl-field-hint' }, '改动先保存在这里的草稿里，点击右侧按钮才会写入。'),
           h(Button, { kind: 'primary', icon: 'save', onClick: saveDraft, disabled: busyAny }, busy === 'save-config' ? '保存中…' : '保存设置')))
@@ -736,7 +742,7 @@ window.__ModuleLoader__.load({
 
       const renderModel = () => h(React.Fragment, null,
         h('div', { className: 'jl-grid' },
-          h(Card, { title: 'DeepSeek 连接', desc: '聊天、总结与自由活动共用同一个模型。模型固定为 deepseek-flash。' },
+          h(Card, { title: 'DeepSeek 连接', desc: '聊天与记忆整理共用同一个模型。模型固定为 deepseek-flash。' },
             h(Field, { label: 'Base URL' }, h(Input, { value: field('llm.baseUrl'), onChange: (v) => setField('llm.baseUrl', v), placeholder: 'https://api.deepseek.com' })),
             h(Field, { label: 'API Key', hint: '留空保存不会清掉旧 key；也可以使用 DSH 的 DeepSeek 凭据或 DEEPSEEK_API_KEY 环境变量。' }, h(Input, { type: 'password', value: field('llm.apiKey') || '', onChange: (v) => setField('llm.apiKey', v), placeholder: config?.llm?.apiKeySet ? '已设置（留空保持不变）' : '未设置' })),
             h('div', { className: 'jl-grid', style: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' } },
@@ -748,7 +754,7 @@ window.__ModuleLoader__.load({
               h(Button, { icon: 'refresh', onClick: testLLM, disabled: busyAny }, busy === 'llm-test' ? '测试中…' : '先保存，再测试连接'),
               h(StatPill, { tone: status.llm?.configured ? 'success' : 'warn', dot: true }, status.llm?.configured ? `已配置 · ${status.llm.model}` : '尚未配置 API Key'))),
           h('div', { className: 'jl-col' },
-            h(Card, { title: '共享数据目录', desc: '人设、记忆卡、对话历史、自由活动作品都在这里；换目录不会自动搬迁旧数据。' },
+            h(Card, { title: '共享数据目录', desc: '人设、记忆卡、对话历史都在这里；换目录不会自动搬迁旧数据。' },
               h(Field, { label: '数据目录' }, h(Input, { value: field('dataDir'), onChange: (v) => setField('dataDir', v) })),
               h('div', { className: 'jl-inline', style: { marginTop: '10px' } },
                 h(Button, { kind: 'ghost', icon: 'folder', onClick: () => openFolder('root'), disabled: busyAny }, '打开目录'))),

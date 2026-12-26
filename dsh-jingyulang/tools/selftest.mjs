@@ -15,7 +15,6 @@ for (const rel of [
   'package.json', 'cordis.patch.yml', 'icon.svg', 'locale/zh.json', 'locale/en.json',
   'lib/index.js', 'lib/client.js', 'lib/assets.js', 'lib/prompts.js', 'lib/pet.js',
   'web/pet.html', 'web/pet.css', 'web/pet.js', 'web/chat.html', 'web/chat.js', 'web/chat.css',
-  'web/activity.html', 'web/activity.js', 'web/activity.css',
   'pet/electron-app/main.js', 'pet/electron-app/preload.js',
   'pet/live2d/avatar.js', 'pet/live2d/eye-tracking.js', 'pet/live2d/motion.js',
   'assets/manifest.json', 'persona-template.md', 'README.md', 'INSTALL.md',

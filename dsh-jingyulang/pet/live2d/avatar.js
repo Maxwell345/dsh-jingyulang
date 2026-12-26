@@ -74,6 +74,7 @@ export class AvatarRenderer {
     this._fps = 30
     this._time = 0
     this._actionStartedAt = 0
+    this._holdAction = false
     this._pointer = null
     this._tracker = null
     this._raf = 0
@@ -218,6 +219,7 @@ export class AvatarRenderer {
       this._time = 0
       this._actionStartedAt = 0
       this.action = 'idle'
+      this._holdAction = false
       this._lastTickAt = 0
       this._statsAt = 0
       this._statsFrames = 0
@@ -325,6 +327,7 @@ export class AvatarRenderer {
     this.images = null
     this._tracker = null
     this._noseSprite = null
+    this._holdAction = false
     if (!this.container) return
     if (this.canvas) this.canvas.style.display = 'none'
     const outfit = OUTFIT_IDS.includes(requestedOutfit) ? requestedOutfit : 'prince'
@@ -355,11 +358,12 @@ export class AvatarRenderer {
     }
   }
 
-  play(actions) {
+  play(actions, options = {}) {
     let next = actions
     if (Array.isArray(next)) next = next.length ? next[next.length - 1] : 'idle'
     const normalized = this._normalizeAction(next)
     this.action = normalized
+    this._holdAction = Boolean(options.hold) && normalized !== 'idle'
     this._actionStartedAt = this._time
     if (this.container) {
       this.container.dataset.avatarAction = normalized
@@ -469,7 +473,7 @@ export class AvatarRenderer {
   }
 
   _advanceAction() {
-    if (this.action === 'idle') return
+    if (this.action === 'idle' || this._holdAction) return
     const duration = ACTION_DURATIONS[this.action]
     if (duration && this._time - this._actionStartedAt >= duration) {
       this.action = 'idle'
@@ -520,7 +524,7 @@ export class AvatarRenderer {
 
     const motion = sampleMotion(this._time, {
       action: this.action,
-      actionElapsed: this._time - this._actionStartedAt,
+      actionElapsed: this._holdAction ? 0 : this._time - this._actionStartedAt,
       speaking: this.speaking,
       reducedMotion: this._reduced,
     })
@@ -733,6 +737,7 @@ export class AvatarRenderer {
     this._noseSprite = null
     this._view = null
     this._pointer = null
+    this._holdAction = false
     this.ready = Promise.resolve(false)
   }
 }

@@ -1,10 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { targetForPointer, EyeTracker } from '../pet/live2d/eye-tracking.js'
-import { buildSystemPrompt, activityPrompt, FRIEND_RULE, emotionGuidance } from '../lib/prompts.js'
+import { AvatarRenderer } from '../pet/live2d/avatar.js'
+import { ACTION_TAGS, buildSystemPrompt, dailyPrompt, FRIEND_RULE, emotionGuidance } from '../lib/prompts.js'
 import { friendlyText, LLMClient } from '../lib/llm.js'
 import { PetService } from '../lib/pet.js'
 import { AssetCatalog, validateManifestShape } from '../lib/assets.js'
+import { applyIncoming, DEFAULT_CONFIG } from '../lib/config.js'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -57,10 +60,82 @@ test('换装和好感度不能改变朋友边界，未知触摸不传给模型',
     assert.ok(p.endsWith(FRIEND_RULE))
     assert.ok(p.includes('12 岁'))
   }
-  assert.match(activityPrompt('draw',''),/全年龄/)
+  assert.ok(ACTION_TAGS.includes('lie_down') && ACTION_TAGS.includes('tail_wrap'))
   assert.equal((await PetService.prototype.touch.call({}, {zone:'unknown'})).ok,false)
   assert.equal(friendlyText('我喜欢海洋。'),'我喜欢海洋。')
   assert.match(friendlyText('只 属 于 我'),/好朋友/)
+})
+test('自由活动已移除，旧配置与记忆迁移不再保留相关设置', () => {
+  assert.equal(DEFAULT_CONFIG.free, undefined)
+  assert.deepEqual(Object.keys(DEFAULT_CONFIG.schedule).sort(), ['enabled', 'sleep', 'wake'])
+  const old = {
+    ...DEFAULT_CONFIG,
+    version: 1,
+    windowToken: 'old-token',
+    schedule: { wake: '07:30', sleep: '22:30', enabled: true, freeEnabled: true, freeMinGapMin: 25, freeMaxGapMin: 55, missOwnerAfterMin: 120 },
+    free: { enabled: true, keepDays: 14, activities: { draw: true, readBook: true } },
+  }
+  const next = applyIncoming(old, { free: old.free, schedule: old.schedule })
+  assert.equal(next.free, undefined)
+  assert.equal(next.version, 2)
+  assert.equal(next.schedule.freeEnabled, undefined)
+  assert.equal(next.schedule.missOwnerAfterMin, undefined)
+  assert.equal(next.schedule.wake, '07:30')
+  const daily = dailyPrompt({ date: '2026-12-26', conversations: '今天聊了海洋。' })
+  assert.doesNotMatch(daily, /自由活动/)
+  assert.match(daily, /今天聊了海洋/)
+})
+test('睡着时趴姿持续保持，醒着的手动姿势会按时回待机', () => {
+  const avatar = new AvatarRenderer()
+  avatar.rig = { poseSupport: { lie_down: true, tail_wrap: true } }
+  avatar.play('lie_down', { hold: true })
+  avatar._time = 30
+  avatar._advanceAction()
+  assert.equal(avatar.action, 'lie_down')
+  avatar.play('lie_down')
+  avatar._time = 30
+  avatar._advanceAction()
+  assert.equal(avatar.action, 'lie_down')
+  avatar._time = 36.1
+  avatar._advanceAction()
+  assert.equal(avatar.action, 'idle')
+  avatar.play('tail_wrap')
+  avatar._time = 39.9
+  avatar._advanceAction()
+  assert.equal(avatar.action, 'tail_wrap')
+  avatar._time = 40.2
+  avatar._advanceAction()
+  assert.equal(avatar.action, 'idle')
+})
+test('DSH 客户端注册角色房间与图标，并移除自由活动入口', async () => {
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (entry) => { loaded = entry } } }
+  const React = { createElement: () => null, useEffect: () => {}, useState: (value) => [value, () => {}] }
+  await import('../lib/client.js')
+  assert.ok(loaded)
+  assert.equal(loaded.id, 'dsh-jingyulang')
+  const client = loaded.factory((name) => {
+    if (name === 'react') return React
+    throw new Error(`unexpected require ${name}`)
+  })
+  const registered = []
+  client.apply({
+    slots: {
+      inject: (_name, fn) => fn(),
+      register: (meta, component) => registered.push({ meta, component }),
+    },
+  })
+  assert.deepEqual(registered.map((entry) => entry.meta.name), ['settings.section', 'settings.section.icon'])
+  assert.equal(registered[0].meta.id, 'jingyulang')
+  assert.equal(registered[0].meta.label(), '鲸鱼郎')
+  const source = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /自由活动|activities\/run|runActivity/)
+  assert.doesNotMatch(source, /color:\s*var\(--dsw-alias-bg-base\)/)
+  assert.match(source, /\.jl-btn-primary\s*\{[^}]*color:\s*var\(--dsw-alias-label-primary\)/)
+  const petHtml = fs.readFileSync(new URL('../web/pet.html', import.meta.url), 'utf8')
+  assert.match(petHtml, /data-action="lie_down"/)
+  assert.match(petHtml, /data-action="tail_wrap"/)
+  assert.equal(fs.existsSync(new URL('../web/activity.html', import.meta.url)), false)
 })
 test('即使跨流分块也要在展示前检查完整回复',async t=>{
   const chunks=['只属','于我'].map(content=>'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n').join('')

@@ -208,26 +208,22 @@ export function compressImportantPrompt({ existing, targetChars }) {
   ].join('\n')
 }
 
-export function dailyPrompt({ date, conversations, freeLog }) {
+export function dailyPrompt({ date, conversations }) {
   return [
     `你在帮鲸鱼郎写 ${date} 的「全天总结日记」。`,
-    '材料：今天若干份「单轮对话总结日记」+ 一份「自由活动日志」。',
+    '材料：今天若干份「单轮对话总结日记」。',
     '请用中文 Markdown 写 600–1200 字，结构：',
     '## 今天和对方',
-    '## 今天我自己做了什么',
     '## 心情与状态',
-    '## 明天想做什么 / 想对对方说',
+    '## 明天想做的事 / 想对对方说',
     '',
     '要求：',
-    '- 保留具体细节：画了什么、读了什么、聊了什么。',
+    '- 保留具体细节：聊了什么、对方提到了什么、有哪些约定。',
     '- 不要写成流水账，要有鲸鱼郎自己的克制语气和判断。',
     '- 不要编造材料里没有的事。',
     '',
     '【单轮对话总结】',
     conversations || '（今天没有对话）',
-    '',
-    '【自由活动日志】',
-    freeLog || '（今天没有自由活动）',
   ].join('\n')
 }
 
@@ -254,65 +250,6 @@ export function consolidatePrompt({ existing, dailies, days }) {
     '【旧的全天总结日记】',
     dailies,
   ].join('\n')
-}
-
-export function activityPrompt(kind, context) {
-  const common = [
-    FRIEND_RULE,
-    '你是鲸鱼郎，一个冷静、理性、偶尔心软的鲸鱼男孩。现在对方在忙，你在自己的桌面上做一点安静的事。',
-    '不要把作品做成商业海报；也不要自称 AI、不要在作品里写大段解释。语气克制，少用感叹号。',
-  ].join('\n')
-
-  if (kind === 'draw') {
-    return `${common}
-请画一幅简洁的简笔画，但不是一次性展示，而是给出一份“一笔一笔画”的绘画计划。只输出 JSON，不要 Markdown，不要解释。
-
-格式：
-{
-  "viewBox": "0 0 512 512",
-  "steps": [
-    { "type": "stroke", "d": "M 120 80 C 150 60 ...", "color": "#253b66", "width": 3, "duration": 0.35 },
-    { "type": "fill", "d": "M 130 110 C ... Z", "fill": "#eaf4ff", "duration": 0.8, "seed": [180, 170] }
-  ]
-}
-
-要求：
-- viewBox 固定 512×512；每条 stroke 是一小段线，不要一条 path 画完整张图，至少 8 条 stroke。
-- stroke 的 d 只能是 SVG 路径命令和数字，例如 M/L/C/Q/A/Z；颜色只用 #RRGGBB。
-- 主色用深蓝、海蓝、冰蓝，点少量暖白；不要画女性角色、女装、爬墙、转圈或背视图。
-- fill 是独立色块，seed 是开始上色的位置；通常 20–80 步，最多 600 步，JSON 不超过 240KB。
-- 不要写 <script>、外部 URL、图片、滤镜或 CSS。
-${context ?? ''}`
-  }
-  if (kind === 'readBook') {
-    return `${common}
-你在读一本书。下面是书里的一段原文。请用 100–200 字写一段读后感，像喜欢科学的小学生在页边记下的想法：
-- 写你读到了什么、想到了什么、有没有想起对方。
-- 不要概括全书，不要写书评腔。
-- 不要泄露书名以外的隐私。
-${context ?? ''}`
-  }
-  if (kind === 'appreciate') {
-    return `${common}
-你在翻自己以前画的画。下面是你看到的信息。请用 80–150 字写一段克制的自我评价：
-- 可以指出哪里画得准、哪里还不够；不要编造画里没有的细节。
-${context ?? ''}`
-  }
-  if (kind === 'clean') {
-    return `${common}
-你在整理自己的画。请用 80–150 字写一段整理时的想法，可以理性地归档，也可以有一点点舍不得。
-${context ?? ''}`
-  }
-  if (kind === 'missOwner') {
-    return `${common}
-你现在有一点惦记对方。请写一条主动发出去的短消息：
-- 1–2 句，像手机聊天，关心藏在提醒或一句很轻的话里。
-- 不要卖惨，不要指责对方不回消息，不要油腻。
-- 可以分享你正在做的事，或者问一个很具体的小问题。
-- 只输出消息正文。
-${context ?? ''}`
-  }
-  return `${common}\n${context ?? ''}`
 }
 
 export function cleanTextForChannel(text) {

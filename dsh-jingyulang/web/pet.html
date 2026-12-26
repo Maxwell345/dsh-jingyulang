@@ -40,6 +40,9 @@
         <button class="tool" type="button" data-act="outfit" title="换装" aria-label="换装" aria-haspopup="true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.3 4.5 7l1.8 3.3 2-1v9.4h11.4V9.3l2 1L23 7l-4.5-2.7-1.3 1a3.8 3.8 0 0 1-5.9 0Z" transform="translate(-1.7 0)"/></svg>
         </button>
+        <button class="tool" type="button" data-act="actions" title="动作与姿势" aria-label="动作与姿势" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="m18.5 15 .7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7Z"/></svg>
+        </button>
         <button class="tool" type="button" data-act="rest" id="restButton" title="让他休息 / 唤醒" aria-label="休息或唤醒">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 14.6A7.8 7.8 0 0 1 9.4 4.7 7.8 7.8 0 1 0 19.3 14.6Z"/></svg>
         </button>
@@ -49,6 +52,16 @@
       </div>
 
       <div class="outfit-menu" id="outfitMenu" role="menu" aria-label="选择服装" hidden></div>
+      <div class="action-menu" id="actionMenu" role="menu" aria-label="动作与姿势" hidden>
+        <button type="button" class="action-item" role="menuitem" data-action="surprised">吃惊</button>
+        <button type="button" class="action-item" role="menuitem" data-action="shy">害羞</button>
+        <button type="button" class="action-item" role="menuitem" data-action="lie_down">趴一会儿</button>
+        <button type="button" class="action-item" role="menuitem" data-action="tail_wrap">抱尾巴</button>
+        <button type="button" class="action-item" role="menuitem" data-action="pet_head">摸摸头</button>
+        <button type="button" class="action-item" role="menuitem" data-action="pet_ear">碰耳鳍</button>
+        <button type="button" class="action-item" role="menuitem" data-action="pet_hand">击掌</button>
+        <button type="button" class="action-item" role="menuitem" data-action="pet_tail">摸尾巴</button>
+      </div>
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     </div>
 
@@ -59,6 +72,8 @@
     <div class="context-menu" id="contextMenu" role="menu" hidden>
       <button type="button" data-menu="chat">打开聊天</button>
       <button type="button" data-menu="outfit">换装</button>
+      <button type="button" data-menu="lie_down">趴一会儿</button>
+      <button type="button" data-menu="tail_wrap">抱尾巴</button>
       <button type="button" data-menu="rest" id="menuRest">让他休息</button>
       <button type="button" data-menu="close" class="danger">收起桌宠</button>
     </div>

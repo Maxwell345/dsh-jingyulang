@@ -9,6 +9,7 @@ const bubble = $('#bubble')
 const toast = $('#toast')
 const restingBadge = $('#restingBadge')
 const outfitMenu = $('#outfitMenu')
+const actionMenu = $('#actionMenu')
 const toolbar = $('#toolbar')
 const petRoot = $('#petRoot')
 const petColumn = $('#petColumn')
@@ -91,7 +92,8 @@ function play(actions) {
   if (!avatar) return
   const list = (Array.isArray(actions) ? actions : [actions]).filter(Boolean)
   if (!list.length) return
-  avatar.play(list[0])
+  if (state?.asleep) avatar.play('lie_down', { hold: true })
+  else avatar.play(list[0])
 }
 
 async function refreshState({ initial = false } = {}) {
@@ -102,6 +104,7 @@ async function refreshState({ initial = false } = {}) {
 }
 
 async function applyState(nextState, nextAssets = assets, { syncOutfit = false } = {}) {
+  const wasAsleep = Boolean(state?.asleep)
   if (nextState) state = nextState
   if (nextAssets) assets = nextAssets
   if (state) {
@@ -113,15 +116,32 @@ async function applyState(nextState, nextAssets = assets, { syncOutfit = false }
       await avatar.setOutfit(state.outfit)
       syncAvatarDom()
     }
+    if (avatar && wasAsleep && !state.asleep) avatar.play('idle')
+    if (avatar && !wasAsleep && state.asleep) avatar.play('lie_down', { hold: true })
   }
   updateOutfitMenu()
+  updateActionMenu()
 }
 
 function syncAvatarDom() {
   const ready = avatarEl.dataset.avatarState === 'ready'
   hitLayer.hidden = !ready
   petColumn.classList.toggle('has-rig', ready)
-  if (avatar && state?.asleep && ready) avatar.play('lie_down')
+  if (avatar && state?.asleep && ready) avatar.play('lie_down', { hold: true })
+}
+
+function updateActionMenu() {
+  if (!actionMenu) return
+  for (const button of actionMenu.querySelectorAll('[data-action]')) {
+    button.disabled = Boolean(state?.asleep)
+    button.title = state?.asleep ? '先唤醒鲸鱼郎' : button.textContent
+  }
+}
+
+function playPose(action) {
+  if (!avatar) return
+  if (state?.asleep) { showToast('他正在休息，先唤醒他再试。', ''); return }
+  avatar.play(action)
 }
 
 function outfitMeta() {
@@ -221,7 +241,7 @@ function finishGesture() {
 
 petColumn.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return
-  if (event.target.closest('.toolbar, .outfit-menu, .context-menu, .chat-dock, a, input, textarea, iframe')) return
+  if (event.target.closest('.toolbar, .outfit-menu, .action-menu, .context-menu, .chat-dock, a, input, textarea, iframe')) return
   if (event.target.closest('button') && !event.target.closest('.hit')) return
   if (gesture) finishGesture()
   const zone = event.target.closest('.hit')?.dataset.zone || ''
@@ -331,12 +351,24 @@ toolbar.addEventListener('click', async (event) => {
     else await openChatPanel()
   } else if (act === 'outfit') {
     outfitMenu.hidden = !outfitMenu.hidden
+    actionMenu.hidden = true
     if (!outfitMenu.hidden) updateOutfitMenu()
+  } else if (act === 'actions') {
+    actionMenu.hidden = !actionMenu.hidden
+    outfitMenu.hidden = true
+    if (!actionMenu.hidden) updateActionMenu()
   } else if (act === 'rest') {
     await toggleRest()
   } else if (act === 'close') {
     await closePet()
   }
+})
+
+actionMenu.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action]')
+  if (!button) return
+  actionMenu.hidden = true
+  playPose(button.dataset.action)
 })
 
 outfitMenu.addEventListener('click', async (event) => {
@@ -361,15 +393,16 @@ outfitMenu.addEventListener('click', async (event) => {
 
 document.addEventListener('click', (event) => {
   if (!outfitMenu.hidden && !event.target.closest('#outfitMenu') && !event.target.closest('[data-act="outfit"]')) outfitMenu.hidden = true
+  if (!actionMenu.hidden && !event.target.closest('#actionMenu') && !event.target.closest('[data-act="actions"]')) actionMenu.hidden = true
   if (!contextMenu.hidden && !event.target.closest('#contextMenu')) contextMenu.hidden = true
 })
 
 petRoot.addEventListener('contextmenu', (event) => {
   if (event.target.closest('#chatDock') || event.target.closest('#contextMenu')) return
-  if (event.target.closest('.toolbar, .outfit-menu')) return
+  if (event.target.closest('.toolbar, .outfit-menu, .action-menu')) return
   event.preventDefault()
   const x = Math.min(event.clientX, window.innerWidth - 172)
-  const y = Math.min(event.clientY, window.innerHeight - 190)
+  const y = Math.min(event.clientY, window.innerHeight - 252)
   contextMenu.style.left = `${Math.max(8, x)}px`
   contextMenu.style.top = `${Math.max(8, y)}px`
   contextMenu.hidden = false
@@ -382,6 +415,7 @@ contextMenu.addEventListener('click', async (event) => {
   const act = button.dataset.menu
   if (act === 'chat') await openChatPanel()
   else if (act === 'outfit') { outfitMenu.hidden = false; updateOutfitMenu() }
+  else if (act === 'lie_down' || act === 'tail_wrap') playPose(act)
   else if (act === 'rest') await toggleRest()
   else if (act === 'close') await closePet()
 })
@@ -405,6 +439,7 @@ function connectEvents() {
       try {
         const data = JSON.parse(event.data)
         if (data.type === 'say') showBubble(data.text, data.actions)
+        else if (data.type === 'play' && data.action) { if (!state?.asleep) avatar?.play(data.action) }
         else if (data.type === 'open-chat') await openChatPanel()
         else if (data.type === 'close-chat') await foldChatPanel({ summarize: false })
         else if (data.type === 'state' && data.state) await applyState(data.state, data.assets, { syncOutfit: true })
