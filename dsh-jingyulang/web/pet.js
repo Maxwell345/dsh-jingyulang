@@ -7,7 +7,6 @@ const $ = (selector) => document.querySelector(selector)
 const avatarEl = $('#avatar')
 const bubble = $('#bubble')
 const toast = $('#toast')
-const restingBadge = $('#restingBadge')
 const outfitMenu = $('#outfitMenu')
 const actionMenu = $('#actionMenu')
 const toolbar = $('#toolbar')
@@ -32,6 +31,8 @@ let rapidAt = 0
 let unsubscribeCursor = null
 let menuSignature = ''
 let mouseThrough = null
+let windowBusy = false
+let fitTimer = 0
 
 function escapeText(value) { return String(value ?? '') }
 
@@ -74,7 +75,8 @@ function showToast(message, type = '') {
   toast.className = `toast ${type}`.trim()
   toast.textContent = message
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toast.hidden = true }, 3200)
+  toastTimer = setTimeout(() => { toast.hidden = true; queueFit() }, 3200)
+  queueFit()
 }
 
 function showBubble(message, actions = []) {
@@ -85,8 +87,9 @@ function showBubble(message, actions = []) {
   void bubble.offsetWidth
   bubble.style.animation = ''
   clearTimeout(bubbleTimer)
-  bubbleTimer = setTimeout(() => { bubble.hidden = true }, Number(state?.speechMs) || 9000)
+  bubbleTimer = setTimeout(() => { bubble.hidden = true; queueFit() }, Number(state?.speechMs) || 9000)
   play(actions)
+  queueFit()
 }
 
 function play(actions) {
@@ -110,7 +113,6 @@ async function applyState(nextState, nextAssets = assets, { syncOutfit = false }
   if (nextAssets) assets = nextAssets
   if (state) {
     document.documentElement.style.setProperty('--pet-scale', String(petScale()))
-    restingBadge.hidden = !state.asleep
     restButton.title = state.asleep ? '唤醒鲸鱼郎' : '让他休息'
     menuRest.textContent = state.asleep ? '唤醒' : '让他休息'
     if (syncOutfit && avatar && state.outfit && avatar.outfit !== state.outfit) {
@@ -122,6 +124,7 @@ async function applyState(nextState, nextAssets = assets, { syncOutfit = false }
   }
   updateOutfitMenu()
   updateActionMenu()
+  queueFit()
 }
 
 function syncAvatarDom() {
@@ -129,6 +132,7 @@ function syncAvatarDom() {
   hitLayer.hidden = !ready
   petColumn.classList.toggle('has-rig', ready)
   if (avatar && state?.asleep && ready) avatar.play('lie_down', { hold: true })
+  queueFit()
 }
 
 function updateActionMenu() {
@@ -178,6 +182,94 @@ function updateMouseThrough(clientX = null, clientY = null) {
   const valid = clientX !== null && clientY !== null
     && Number.isFinite(Number(clientX)) && Number.isFinite(Number(clientY))
   setMouseThrough(!(valid && isPointerInteractive(Number(clientX), Number(clientY))))
+}
+
+function visibleCharacterBounds() {
+  if (!avatar?.ctx || !avatar.canvas || avatarEl.dataset.avatarState !== 'ready') return null
+  const rect = avatar.canvas.getBoundingClientRect()
+  if (!(rect.width > 0 && rect.height > 0)) return null
+  const w = avatar.canvas.width
+  const h = avatar.canvas.height
+  let data
+  try { data = avatar.ctx.getImageData(0, 0, w, h).data } catch { return null }
+  let minX = w
+  let maxX = -1
+  let minY = h
+  let maxY = -1
+  for (let y = 0; y < h; y += 2) {
+    const row = y * w * 4
+    for (let x = 0; x < w; x += 2) {
+      if (data[row + x * 4 + 3] > 16) {
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
+    }
+  }
+  if (maxX < 0) return null
+  return {
+    top: rect.top + minY * rect.height / h,
+    bottom: rect.top + (maxY + 1) * rect.height / h,
+    left: rect.left + minX * rect.width / w,
+    right: rect.left + (maxX + 1) * rect.width / w,
+  }
+}
+
+function visibleOverlayRects() {
+  const rects = []
+  for (const el of [bubble, outfitMenu, actionMenu, toast]) {
+    if (!el || el.hidden) continue
+    const rect = el.getBoundingClientRect()
+    if (rect.width > 1 && rect.height > 1) rects.push(rect)
+  }
+  return rects
+}
+
+function desiredWindowSize() {
+  const full = collapsedSize()
+  if (document.body.classList.contains('chat-open')) return full
+  const box = visibleCharacterBounds()
+  if (!box) return full
+  let top = box.top
+  const center = window.innerWidth / 2
+  let half = Math.max(center - box.left, box.right - center)
+  const overlays = visibleOverlayRects()
+  for (const rect of overlays) {
+    top = Math.min(top, rect.top)
+    half = Math.max(half, center - rect.left, rect.right - center)
+  }
+  // The toolbar keeps its own compact width even when the character lies down.
+  for (const button of toolbar.querySelectorAll('.tool')) {
+    const rect = button.getBoundingClientRect()
+    if (rect.width > 1) half = Math.max(half, center - rect.left, rect.right - center)
+  }
+  return {
+    height: Math.max(160, Math.min(full.height, Math.ceil(window.innerHeight - top + 4))),
+    width: Math.max(120, Math.min(full.width, Math.ceil(half * 2 + 10))),
+  }
+}
+
+async function fitWindow() {
+  if (windowBusy || gesture || !state || document.body.classList.contains('chat-open')) return
+  // A fixed-position context menu must not move under the cursor while it is open.
+  if (!contextMenu.hidden) return
+  const target = desiredWindowSize()
+  if (typeof shell?.setContentHeight === 'function' && Math.abs(Math.round(window.innerHeight) - target.height) > 2) {
+    try { await shell.setContentHeight(target.height) } catch {}
+  }
+  if (typeof shell?.setContentWidth === 'function' && Math.abs(Math.round(window.innerWidth) - target.width) > 2) {
+    try { await shell.setContentWidth(target.width) } catch {}
+  }
+}
+
+function queueFit() {
+  if (typeof shell?.setContentHeight !== 'function' && typeof shell?.setContentWidth !== 'function') return
+  clearTimeout(fitTimer)
+  fitTimer = setTimeout(() => {
+    fitTimer = 0
+    fitWindow().catch(() => {})
+  }, 60)
 }
 
 function outfitMeta() {
@@ -249,7 +341,6 @@ async function touch(zone) {
     const r = await api('/pet/touch', { zone, n: rapid })
     if (r.state) await applyState(r.state)
     if (r.text) showBubble(r.text, r.actions || [])
-    restingBadge.hidden = !state?.asleep
   } catch (err) {
     showToast(`没碰到：${err.message}`, 'err')
   }
@@ -330,23 +421,43 @@ async function openChatPanel() {
   if (shell?.focus) shell.focus()
   else { try { window.focus() } catch {} }
   if (document.body.classList.contains('chat-open')) return
-  document.body.classList.add('chat-open')
-  chatDock.hidden = false
-  chatFrame.src = `/dsh-jingyulang/chat?panel=1&v=${Date.now()}`
-  await resizeWindow(expandedSize())
-  await setChatState(true)
+  windowBusy = true
+  try {
+    // A compact sleeping-pet window has to grow upward before the drawer opens,
+    // otherwise expanding only the width would move the character's bottom edge.
+    if (typeof shell?.setContentWidth === 'function') {
+      try { await shell.setContentWidth(collapsedSize().width) } catch {}
+    }
+    if (typeof shell?.setContentHeight === 'function') {
+      try { await shell.setContentHeight(collapsedSize().height) } catch {}
+    }
+    document.body.classList.add('chat-open')
+    chatDock.hidden = false
+    chatFrame.src = `/dsh-jingyulang/chat?panel=1&v=${Date.now()}`
+    await resizeWindow(expandedSize())
+    await setChatState(true)
+  } finally {
+    windowBusy = false
+    queueFit()
+  }
 }
 
 async function foldChatPanel({ summarize = true } = {}) {
   if (!document.body.classList.contains('chat-open')) return
-  if (summarize) {
-    try { await api('/chat/close', {}) } catch {}
+  windowBusy = true
+  try {
+    if (summarize) {
+      try { await api('/chat/close', {}) } catch {}
+    }
+    document.body.classList.remove('chat-open')
+    chatDock.hidden = true
+    chatFrame.src = 'about:blank'
+    await resizeWindow(collapsedSize())
+    await setChatState(false)
+  } finally {
+    windowBusy = false
+    queueFit()
   }
-  document.body.classList.remove('chat-open')
-  chatDock.hidden = true
-  chatFrame.src = 'about:blank'
-  await resizeWindow(collapsedSize())
-  await setChatState(false)
 }
 
 async function closePet() {
@@ -398,6 +509,7 @@ toolbar.addEventListener('click', async (event) => {
   } else if (act === 'close') {
     await closePet()
   }
+  queueFit()
 })
 
 actionMenu.addEventListener('click', (event) => {
@@ -405,6 +517,7 @@ actionMenu.addEventListener('click', (event) => {
   if (!button) return
   actionMenu.hidden = true
   playPose(button.dataset.action)
+  queueFit()
 })
 
 outfitMenu.addEventListener('click', async (event) => {
@@ -424,6 +537,7 @@ outfitMenu.addEventListener('click', async (event) => {
     showToast(err.message, 'err')
   } finally {
     button.disabled = false
+    queueFit()
   }
 })
 
@@ -431,6 +545,7 @@ document.addEventListener('click', (event) => {
   if (!outfitMenu.hidden && !event.target.closest('#outfitMenu') && !event.target.closest('[data-act="outfit"]')) outfitMenu.hidden = true
   if (!actionMenu.hidden && !event.target.closest('#actionMenu') && !event.target.closest('[data-act="actions"]')) actionMenu.hidden = true
   if (!contextMenu.hidden && !event.target.closest('#contextMenu')) contextMenu.hidden = true
+  queueFit()
 })
 
 petRoot.addEventListener('contextmenu', (event) => {
@@ -454,6 +569,7 @@ contextMenu.addEventListener('click', async (event) => {
   else if (act === 'lie_down' || act === 'tail_wrap' || act === 'stretch') playPose(act)
   else if (act === 'rest') await toggleRest()
   else if (act === 'close') await closePet()
+  queueFit()
 })
 
 window.addEventListener('message', async (event) => {
@@ -475,7 +591,7 @@ function connectEvents() {
       try {
         const data = JSON.parse(event.data)
         if (data.type === 'say') showBubble(data.text, data.actions)
-        else if (data.type === 'play' && data.action) { if (!state?.asleep) avatar?.play(data.action) }
+        else if (data.type === 'play' && data.action) { if (!state?.asleep) { avatar?.play(data.action); queueFit() } }
         else if (data.type === 'open-chat') await openChatPanel()
         else if (data.type === 'close-chat') await foldChatPanel({ summarize: false })
         else if (data.type === 'state' && data.state) await applyState(data.state, data.assets, { syncOutfit: true })
@@ -492,7 +608,7 @@ if (typeof shell?.setMouseThrough === 'function') {
 
 async function bootAvatar() {
   try {
-    const module = await import('/dsh-jingyulang/static/live2d/avatar.js?v=0.1.0')
+    const module = await import('/dsh-jingyulang/static/live2d/avatar.js?v=0.2.0')
     avatar = new module.AvatarRenderer()
   } catch (err) {
     avatarEl.innerHTML = '<div class="jl-art-pending-card"><strong class="jl-art-title">鲸鱼郎 · 渲染模块未加载</strong><span class="jl-art-hint">请刷新窗口，或检查插件静态资源路由。</span></div>'
@@ -520,3 +636,4 @@ await bootAvatar()
 connectEvents()
 if (params.get('openChat') === '1') await openChatPanel()
 setInterval(() => { refreshState().catch(() => {}) }, 10000)
+setInterval(() => { fitWindow().catch(() => {}) }, 300)

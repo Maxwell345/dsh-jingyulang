@@ -52,6 +52,7 @@ function createWindow() {
     backgroundColor: '#00000000',
     show: false,
     title: '鲸鱼郎',
+    type: 'toolbar',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -155,6 +156,8 @@ function createWindow() {
               cards: document.querySelectorAll('.outfit-menu [data-outfit]').length,
               bodyClass: document.body.className,
               chatOpen: document.body.classList.contains('chat-open'),
+              viewport: { width: window.innerWidth, height: window.innerHeight },
+              restingBadge: Boolean(document.getElementById('restingBadge')),
               text: document.body.innerText.slice(0, 300),
             };
             try { info.mouseThrough = await window.jingyulangShell?.isMouseThrough?.(); } catch {}
@@ -188,7 +191,7 @@ let dockOrigin
 ipcMain.handle('jingyulang:set-size', (_event, size) => {
   if (!win || win.isDestroyed()) return null
   const width = Math.max(240, Math.min(1200, Math.round(Number(size?.width) || 380)))
-  const height = Math.max(380, Math.min(1100, Math.round(Number(size?.height) || 600)))
+  const height = Math.max(160, Math.min(1100, Math.round(Number(size?.height) || 600)))
   const b = win.getBounds()
   // Keep the drawer on the pet's monitor, including when the pet starts on its right edge.
   const work = screen.getDisplayMatching(b).workArea
@@ -204,6 +207,35 @@ ipcMain.handle('jingyulang:set-size', (_event, size) => {
   return win.getBounds()
 })
 ipcMain.handle('jingyulang:get-bounds', () => (win && !win.isDestroyed() ? win.getBounds() : null))
+ipcMain.handle('jingyulang:set-content-height', (_event, value) => {
+  if (!win || win.isDestroyed() || dragState) return win && !win.isDestroyed() ? win.getBounds() : null
+  const raw = Number(value?.height ?? value)
+  if (!Number.isFinite(raw)) return win.getBounds()
+  const b = win.getBounds()
+  const work = screen.getDisplayMatching(b).workArea
+  const height = Math.max(120, Math.min(work.height, Math.round(raw)))
+  if (height === b.height) return b
+  // Resizing to the visible pose must not make the character jump: keep the
+  // bottom edge (toolbar) anchored where it was on the desktop.
+  const bottom = b.y + b.height
+  const y = Math.max(work.y, Math.min(bottom - height, work.y + work.height - height))
+  win.setBounds({ x: b.x, y, width: b.width, height }, false)
+  return win.getBounds()
+})
+ipcMain.handle('jingyulang:set-content-width', (_event, value) => {
+  if (!win || win.isDestroyed() || dragState) return win && !win.isDestroyed() ? win.getBounds() : null
+  const raw = Number(value?.width ?? value)
+  if (!Number.isFinite(raw)) return win.getBounds()
+  const b = win.getBounds()
+  const work = screen.getDisplayMatching(b).workArea
+  const width = Math.max(120, Math.min(work.width, Math.round(raw)))
+  if (width === b.width) return b
+  // Keep the character centered when the empty side margins are trimmed.
+  const center = b.x + b.width / 2
+  const x = Math.max(work.x, Math.min(Math.round(center - width / 2), work.x + work.width - width))
+  win.setBounds({ x, y: b.y, width, height: b.height }, false)
+  return win.getBounds()
+})
 ipcMain.handle('jingyulang:get-mouse-through', () => mouseThrough)
 ipcMain.on('jingyulang:mouse-through', (_event, ignore) => setMouseThrough(ignore))
 ipcMain.handle('jingyulang:set-position', (_event, pos) => {

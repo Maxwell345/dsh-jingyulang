@@ -6,8 +6,8 @@
  *   init(container, { outfit, base, fps }) / setOutfit(id) / play(action)
  *   setSpeaking(bool) / setPointer(x, y) / renderAt(t, pointer) / destroy()
  */
-import { EyeTracker } from './eye-tracking.js'
-import { sampleMotion, ACTION_DURATIONS, ACTION_STATES } from './motion.js'
+import { EyeTracker } from './eye-tracking.js?v=0.2.0'
+import { sampleMotion, ACTION_DURATIONS, ACTION_STATES } from './motion.js?v=0.2.0'
 
 const PI = Math.PI
 const OUTFIT_IDS = ['prince', 'suit', 'whiteshirt', 'bartender', 'shota', 'maleservant']

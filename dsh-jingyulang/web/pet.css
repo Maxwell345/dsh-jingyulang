@@ -27,6 +27,9 @@ body.pet-body:not(.electron):not(.chroma) {
 }
 body.pet-body.chroma { background: #ff00ff; }
 body.pet-body.electron { background: transparent !important; }
+/* Electron resizes the viewport to the visible pose; keep the layout anchored to the taskbar. */
+body.pet-body.electron .pet-root { position: absolute; left: 50%; right: auto; bottom: 0; width: var(--pet-col); height: calc(600px * var(--pet-scale)); transform: translateX(-50%); }
+body.pet-body.electron.chat-open .pet-root { left: 0; right: auto; width: 100vw; transform: none; }
 
 .pet-root { position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; overflow: hidden; }
 
@@ -54,6 +57,7 @@ body:not(.chroma):not(.electron) .pet-column {
   box-shadow: inset 0 1px 0 rgba(196, 226, 255, .18), 0 24px 70px rgba(1, 8, 20, .45);
 }
 body.electron .pet-column { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+body.electron .pet-column { height: 100%; width: var(--pet-col); flex-basis: var(--pet-col); }
 body.electron .grip { display: none; }
 body.chat-open .pet-column { width: var(--pet-col); flex-basis: var(--pet-col); }
 
@@ -147,10 +151,6 @@ body.chat-open .pet-column { width: var(--pet-col); flex-basis: var(--pet-col); 
 .bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--jl-paper); border-right: 1px solid rgba(176, 215, 250, .9); border-bottom: 1px solid rgba(176, 215, 250, .9); border-radius: 2px; }
 @keyframes bubble-in { from { opacity: 0; transform: translate(-50%, 6px) scale(.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
-.resting-badge { position: absolute; top: 12px; left: 13px; z-index: 16; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(10, 25, 49, .74); border: 1px solid rgba(142, 190, 240, .25); color: #b1d4f6; font-size: 10.5px; letter-spacing: .06em; pointer-events: none; }
-.resting-badge span { width: 5px; height: 5px; border-radius: 50%; background: #8fc7ff; box-shadow: 0 0 8px #68b4fa; animation: rest-pulse 2.6s ease-in-out infinite; }
-@keyframes rest-pulse { 0%, 100% { opacity: .38; } 50% { opacity: 1; } }
-
 .particles { position: absolute; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
 .pet-ripple { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1px solid rgba(158, 222, 255, .9); border-radius: 50%; animation: pet-ripple .68s ease-out forwards; }
 @keyframes pet-ripple { from { transform: scale(.35); opacity: .95; } to { transform: scale(3.8); opacity: 0; } }
@@ -235,6 +235,6 @@ body.chroma .jl-art-pending-card { background: #0d2140; box-shadow: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble, .resting-badge span, .pet-ripple { animation: none; }
+  .bubble, .pet-ripple { animation: none; }
   .tool, .hit { transition: none; }
 }
