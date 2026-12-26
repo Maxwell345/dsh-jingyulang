@@ -1,0 +1,50 @@
+{
+  "prince": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976,
+    "head": 960,
+    "height": 2880,
+    "units": 3.0
+  },
+  "suit": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976,
+    "head": 960,
+    "height": 2880,
+    "units": 3.0
+  },
+  "whiteshirt": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976,
+    "head": 960,
+    "height": 2880,
+    "units": 3.0
+  },
+  "bartender": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976,
+    "head": 960,
+    "height": 2880,
+    "units": 3.0
+  },
+  "shota": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976,
+    "head": 960,
+    "height": 2880,
+    "units": 3.0
+  },
+  "maleservant": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976,
+    "head": 960,
+    "height": 2880,
+    "units": 3.0
+  }
+}

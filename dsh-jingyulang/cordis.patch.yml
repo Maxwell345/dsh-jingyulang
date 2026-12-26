@@ -1,0 +1,5 @@
+# dsh-jingyulang —— 鲸鱼郎（男版 DeepSeek 拟人桌宠）DSH bundle patch
+# 通过 plugin_manager install_bundle 或 DSH 插件管理器的本地目录安装方式安装。
+- insert:
+    - id: dsh-jingyulang
+      name: dsh-jingyulang

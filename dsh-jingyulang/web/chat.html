@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲸鱼郎 · 聊天</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/dsh-jingyulang/static/ui/chat.css?v=0.1.0">
+</head>
+<body class="chat-body">
+  <div class="chat-app">
+    <header class="chat-head">
+      <div class="chat-avatar" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M6 36c4-11 14-17 25-16 8 .4 14 4 18 10 4-.5 7-2.5 9-6 1 5 .5 10-1.6 14 2.2 1 4.3 2.8 6.2 5-5.8-1.5-11.2-1.4-16.5.8C39.5 50 31 53 22 51.6 12.6 50.2 6.5 44.5 6 36Z" fill="#b8e2ff"/><circle cx="23" cy="28.5" r="2.6" fill="#10264a"/><circle cx="24" cy="27.7" r=".8" fill="#fff"/><path d="M32 39c3 2 6 2.5 9 1.6" fill="none" stroke="#1a4275" stroke-width="2" stroke-linecap="round"/><path d="M22 17c3-2 6-2.4 9-1.5" fill="none" stroke="#d5f1ff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="chat-id">
+        <div class="chat-name">鲸鱼郎 <span class="chat-badge" id="awakeBadge">…</span></div>
+        <div class="chat-sub" id="chatSub">正在连接…</div>
+      </div>
+      <div class="chat-actions">
+        <button class="icon-btn" id="btnCloseChat" type="button" title="合上聊天（写下这一轮总结）" aria-label="合上聊天">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" transform="rotate(45 12 12)"/><path d="m8.5 8.5 7 7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat-log" id="chatLog" aria-live="polite"></main>
+
+    <div class="typing" id="typing" hidden><i></i><i></i><i></i><span>鲸鱼郎正在看…</span></div>
+
+    <footer class="composer">
+      <label class="sr-only" for="input">给鲸鱼郎发消息</label>
+      <textarea id="input" rows="1" placeholder="说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+      <button class="send-btn" id="btnSend" type="button">发送</button>
+    </footer>
+  </div>
+  <script type="module" src="/dsh-jingyulang/static/ui/chat.js?v=0.1.0"></script>
+</body>
+</html>

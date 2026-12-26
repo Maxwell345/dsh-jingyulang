@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鲸鱼郎 · 更衣室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192c4a;background:#e8eff6;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:1fr minmax(335px,390px);max-width:1290px;margin:auto;min-height:100dvh}
+aside{padding:32px;background:#fbfcff;max-height:100dvh;overflow:auto}section{position:relative;min-height:545px;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 43%,#fbfdff,#d6e6f7)}
+section.dark{background:#14223c}section.grid{background:repeating-conic-gradient(#fff 0 25%,#ddd 25% 50%) 0/26px 26px}
+#stage{position:absolute;width:min(100%,63vh);height:95%;bottom:1%;pointer-events:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}#stage .jl-avatar-fallback{padding:24px}
+h1{font-size:29px;letter-spacing:3px;margin:0}small{font:12px/1.6 sans-serif;letter-spacing:3px;color:#5980a7}
+p{color:#546e8d;font-size:14px;margin:5px 0 12px}h2{font-size:15px;margin:20px 0 9px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}button,a{font:inherit;font-size:14px;border-radius:9px;cursor:pointer;padding:8px 4px;color:inherit;text-align:center;text-decoration:none;border:1px solid #d2dce9;background:#fff}a{display:block;margin-top:10px}
+button:hover,a:hover{background:#e4f0ff}button[aria-pressed=true]{background:#214578;color:#fff;border-color:#214578}
+#outfits{grid-template-columns:1fr 1fr}#outfits button{display:flex;align-items:center;padding:3px;line-height:1.3;text-align:left}
+#outfits img{width:50px;height:68px;object-fit:contain;margin-right:4px}#outfits span{font-size:11px;display:block;opacity:.74;margin-top:4px}
+details{margin-top:19px;border-top:1px solid #d9e3ef;padding-top:12px}summary{cursor:pointer}label{display:block;font:14px/1.8 monospace}
+#layers{margin:10px 0}#hint{margin-top:14px;min-height:20px}#bg{position:absolute;top:15px;left:15px;z-index:1}
+#bg button{padding:6px 12px}
+@media(max-width:750px){main{display:block}section{height:65vh}aside{padding:24px;max-height:none}#stage{width:min(100%,43vh)}}
+</style>
+<main>
+<section><div id="stage"></div><div id="bg"><button>浅蓝</button> <button>深色</button> <button>透明格</button></div></section>
+<aside><small>JINGYULANG</small><h1>鲸鱼郎</h1><p>把鼠标移到他眼前，看看他在看哪里。</p>
+<h2>换装</h2><nav id="outfits"></nav>
+<h2>动作</h2><nav id="motion"></nav>
+<p id="hint" aria-live="polite"></p>
+<details><summary>逐层查看 · <span id="count"></span></summary>
+<button id="reset">显示全部图层</button><div id="layers"></div></details>
+<a id="psd">打开当前服装的分层 PSD</a><a id="png" target="_blank">查看透明 PNG 原图</a>
+</aside></main>
+<script>
+const EyeTracker = (()=>{/**
+ * 鲸鱼郎 · 鼠标视线追踪（纯函数 + 固定步长弹簧）
+ * 不读取实时时钟；调用者给 dt 与指针坐标，因此同一输入序列得到同一结果。
+ */
+const DEFAULT_TRACKING = Object.freeze({
+  triggerRadius: 290,
+  maxOffsetPx: 10,
+  headRotationDeg: 3.2,
+  pupilTravelRatio: 0.3,
+  stiffness: 120,
+  damping: 18,
+})
+
+const PARALLAX_DEPTH = Object.freeze({
+  nose: 1,
+  cheek: 0.75,
+  ear: 0.35,
+  tail: 0.15,
+})
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
+
+/** Convert a pointer (relative to avatar canvas) to a bounded direction + strength. */
+function targetForPointer(pointer, center, params = DEFAULT_TRACKING) {
+  const radius = Math.max(1, Number(params.triggerRadius) || DEFAULT_TRACKING.triggerRadius)
+  if (!pointer || pointer.x == null || pointer.y == null || !center || center.x == null || center.y == null) {
+    return { active: false, distance: Infinity, strength: 0, dirX: 0, dirY: 0, x: 0, y: 0 }
+  }
+  const px = Number(pointer?.x)
+  const py = Number(pointer?.y)
+  const cx = Number(center?.x)
+  const cy = Number(center?.y)
+  if (![px, py, cx, cy].every(Number.isFinite)) {
+    return { active: false, distance: Infinity, strength: 0, dirX: 0, dirY: 0, x: 0, y: 0 }
+  }
+  const dx = px - cx
+  const dy = py - cy
+  const distance = Math.hypot(dx, dy)
+  if (distance >= radius) {
+    return { active: false, distance, strength: 0, dirX: 0, dirY: 0, x: 0, y: 0 }
+  }
+  if (distance < 0.001) {
+    return { active: true, distance, strength: 0, dirX: 0, dirY: 0, x: 0, y: 0 }
+  }
+  const strength = 1 - distance / radius
+  const dirX = dx / distance
+  const dirY = dy / distance
+  return { active: true, distance, strength, dirX, dirY, x: dirX * strength, y: dirY * strength }
+}
+
+/** Screen-space parallax offsets. Nose must move more than cheek, cheek more than ear. */
+function parallaxOffsets(x, y, maxOffsetPx = 10) {
+  const factor = Math.max(0, Number(maxOffsetPx) || 0)
+  const nx = Number(x) || 0
+  const ny = Number(y) || 0
+  return {
+    nose: { x: nx * factor * PARALLAX_DEPTH.nose, y: ny * factor * PARALLAX_DEPTH.nose },
+    cheek: { x: nx * factor * PARALLAX_DEPTH.cheek, y: ny * factor * PARALLAX_DEPTH.cheek },
+    ear: { x: nx * factor * PARALLAX_DEPTH.ear, y: ny * factor * PARALLAX_DEPTH.ear },
+    tail: { x: nx * factor * PARALLAX_DEPTH.tail, y: ny * factor * PARALLAX_DEPTH.tail },
+  }
+}
+
+class EyeTracker {
+  constructor(options = {}) {
+    this.params = { ...DEFAULT_TRACKING, ...options }
+    this.stiffness = Math.max(1, Number(this.params.stiffness) || DEFAULT_TRACKING.stiffness)
+    this.damping = Math.max(0, Number(this.params.damping) || DEFAULT_TRACKING.damping)
+    this.maxOffsetPx = Math.max(0, Number(this.params.maxOffsetPx) || DEFAULT_TRACKING.maxOffsetPx)
+    this.headRotationDeg = Number(this.params.headRotationDeg ?? DEFAULT_TRACKING.headRotationDeg)
+    this.reset()
+  }
+
+  reset() {
+    this.x = 0
+    this.y = 0
+    this.vx = 0
+    this.vy = 0
+    this._target = {
+      active: false, distance: Infinity, strength: 0, dirX: 0, dirY: 0, x: 0, y: 0,
+    }
+    return this.snapshot()
+  }
+
+  /** Set a pointer in the same coordinate space as center (avatar-local CSS pixels). */
+  setPointer(pointer, center) {
+    this._target = targetForPointer(pointer, center, this.params)
+    return this.snapshot()
+  }
+
+  /** Advance the spring by a caller-supplied dt (seconds). Sub-steps make the result deterministic. */
+  step(dt = 1 / 30) {
+    const total = Math.max(0, Math.min(0.25, Number(dt) || 0))
+    if (!total) return this.snapshot()
+    const substeps = Math.max(1, Math.ceil(total / (1 / 120)))
+    const h = total / substeps
+    const tx = this._target.x
+    const ty = this._target.y
+    for (let i = 0; i < substeps; i++) {
+      const ax = this.stiffness * (tx - this.x) - this.damping * this.vx
+      const ay = this.stiffness * (ty - this.y) - this.damping * this.vy
+      this.vx += ax * h
+      this.vy += ay * h
+      this.x += this.vx * h
+      this.y += this.vy * h
+    }
+    if (Math.abs(this.x) < 1e-7 && Math.abs(this.vx) < 1e-7) { this.x = 0; this.vx = 0 }
+    if (Math.abs(this.y) < 1e-7 && Math.abs(this.vy) < 1e-7) { this.y = 0; this.vy = 0 }
+    return this.snapshot()
+  }
+
+  /** Deterministic snapshot for export/preview: jump straight to the spring target. */
+  settle(pointer, center) {
+    this.setPointer(pointer, center)
+    this.x = this._target.x
+    this.y = this._target.y
+    this.vx = 0
+    this.vy = 0
+    return this.snapshot()
+  }
+
+  snapshot() {
+    const target = this._target
+    return {
+      x: this.x,
+      y: this.y,
+      vx: this.vx,
+      vy: this.vy,
+      inTrigger: Boolean(target.active),
+      targetX: target.x,
+      targetY: target.y,
+      distance: target.distance,
+      strength: target.strength,
+      dirX: target.dirX,
+      dirY: target.dirY,
+      headRotationRad: this.x * this.headRotationDeg * Math.PI / 180,
+      parallax: parallaxOffsets(this.x, this.y, this.maxOffsetPx),
+    }
+  }
+}
+
+
+
+return EyeTracker})();
+const {sampleMotion,ACTION_DURATIONS,ACTION_STATES} = (()=>{/**
+ * 鲸鱼郎 · 纯时间函数动作采样。
+ * 每一帧只由 t、动作起始时间、说话状态、reducedMotion 决定，不读取系统时钟。
+ * 动作集合按 HANDOFF.md：仅正面、无爬墙、无转圈、无 12 帧旋转。
+ */
+const ACTION_DURATIONS = Object.freeze({
+  surprised: 0.9,
+  shy: 2.2,
+  lie_down: 6.0,
+  tail_wrap: 4.0,
+  pet_head: 1.6,
+  pet_ear: 1.1,
+  pet_hand: 1.8,
+  pet_tail: 1.6,
+})
+
+const ACTION_STATES = Object.freeze(['surprised', 'shy', 'lie_down', 'tail_wrap', 'pet_head', 'pet_ear', 'pet_hand', 'pet_tail'])
+const VISUAL_STATES = Object.freeze(['idle_breathe', 'blink', 'glance', ...ACTION_STATES])
+const FORBIDDEN_ACTIONS = Object.freeze(['spin', 'climb-left', 'climb-right', 'climb', 'turnaround', 'turnaround_12', 'back_view', '3d'])
+
+const PI = Math.PI
+
+function clamp01(value) {
+  return Math.max(0, Math.min(1, Number(value) || 0))
+}
+
+function envelope(u) {
+  return Math.sin(PI * clamp01(u))
+}
+
+/** Deterministic blink (open=1, closed=0) with two uneven blinks per 4.8s cycle. */
+function blinkOpenAt(t) {
+  const cycle = 4.8
+  const phase = ((Number(t) || 0) % cycle + cycle) % cycle
+  const pulse = (center, duration) => Math.max(0, 1 - Math.abs(phase - center) / (duration / 2))
+  const blink = Math.max(pulse(1.18, 0.16), pulse(4.12, 0.15) * 0.94)
+  return 1 - clamp01(blink)
+}
+
+/**
+ * @param {number} t absolute animation time in seconds
+ * @param {{action?: string, actionElapsed?: number, speaking?: boolean, reducedMotion?: boolean}} options
+ */
+function sampleMotion(t, options = {}) {
+  const time = Number.isFinite(Number(t)) ? Number(t) : 0
+  const rawAction = typeof options.action === 'string' ? options.action : 'idle'
+  const requested = ACTION_DURATIONS[rawAction] ? rawAction : 'idle'
+  const elapsed = Math.max(0, Number(options.actionElapsed) || 0)
+  const duration = ACTION_DURATIONS[requested] || 0
+  const active = requested !== 'idle' && elapsed < duration
+  const action = active ? requested : 'idle'
+  const u = active ? clamp01(elapsed / duration) : 0
+  const wave = active ? envelope(u) : 0
+  const amount = options.reducedMotion ? 0.22 : 1
+
+  const breath = Math.sin(time * 2.1)
+  const base = {
+    time, action, progress: u, duration, active,
+    breath,
+    bodyScaleX: 1 - breath * 0.002 * amount,
+    bodyScaleY: 1 + breath * 0.005 * amount,
+    headY: Math.sin(time * 2.1 + 0.25) * 1.3 * amount,
+    headDipPx: 0,
+    headRotDeg: Math.sin(time * 0.9 + 0.1) * 0.3 * amount,
+    earLDeg: Math.sin(time * 1.8 + 0.8) * 0.8 * amount,
+    earRDeg: -Math.sin(time * 1.8 + 1.05) * 0.65 * amount,
+    tailDeg: Math.sin(time * 2.15 + 0.4) * 2.2 * amount,
+    armLDeg: Math.sin(time * 1.5 + 0.4) * 0.45 * amount,
+    armRDeg: -Math.sin(time * 1.5 + 0.8) * 0.45 * amount,
+    handLDeg: Math.sin(time * 1.25 + 0.6) * 0.5 * amount,
+    handRDeg: -Math.sin(time * 1.25 + 0.9) * 0.5 * amount,
+    handLY: 0,
+    handRY: 0,
+    hairDeg: Math.sin(time * 1.35 + 0.4) * 0.35 * amount,
+    hairLDeg: Math.sin(time * 1.5 + 0.3) * 0.5 * amount,
+    hairRDeg: -Math.sin(time * 1.5 + 0.6) * 0.45 * amount,
+    tailWrapDeg: 0,
+    blush: 0,
+    mouth: 'neutral',
+    pose: null,
+    eyeOpen: blinkOpenAt(time),
+    eyeOpenMultiplier: 1,
+    speaking: Boolean(options.speaking),
+    reducedMotion: Boolean(options.reducedMotion),
+  }
+
+  const add = (key, value) => { base[key] += value * amount }
+  const mul = (key, value) => { base[key] *= 1 + (value - 1) * amount }
+
+  if (base.speaking && base.mouth === 'neutral') {
+    base.mouth = Math.sin(time * PI * 2 * 4.2) > -0.15 ? 'open' : 'small'
+  }
+
+  if (!active) return base
+
+  const swell = Math.sin(PI * clamp01(u))
+  const damped = (cycles) => Math.sin(u * PI * cycles) * (1 - u * 0.72)
+
+  switch (action) {
+    case 'surprised': {
+      add('headY', -3.2 * swell)
+      add('headDipPx', -2.2 * swell)
+      add('headRotDeg', -1.4 * swell)
+      add('earLDeg', 7.5 * swell)
+      add('earRDeg', -7.5 * swell)
+      add('tailDeg', 11 * damped(2))
+      add('bodyScaleY', 0.006 * swell)
+      add('armLDeg', -4.5 * swell)
+      add('armRDeg', 4.5 * swell)
+      add('hairDeg', -1.5 * swell)
+      base.mouth = 'surprised'
+      base.eyeOpen = 1
+      break
+    }
+    case 'shy': {
+      add('headDipPx', 5.5 * swell)
+      add('headRotDeg', 2.2 * swell)
+      add('earLDeg', -8.5 * swell)
+      add('earRDeg', 8.5 * swell)
+      add('tailDeg', -13 * swell)
+      add('armLDeg', 3.2 * swell)
+      add('armRDeg', -3.2 * swell)
+      add('bodyScaleY', -0.012 * swell)
+      add('bodyScaleX', 0.008 * swell)
+      base.blush = 0.95 * swell
+      base.eyeOpenMultiplier *= 0.88
+      base.mouth = swell > 0.22 ? 'small' : 'neutral'
+      break
+    }
+    case 'lie_down': {
+      base.pose = 'lie_down'
+      base.eyeOpen = 0
+      base.bodyScaleY = 1 + Math.sin(time * 1.45) * 0.004 * amount
+      base.bodyScaleX = 1
+      base.headY *= 0.3
+      base.headRotDeg = 0
+      break
+    }
+    case 'tail_wrap': {
+      base.pose = 'tail_wrap'
+      add('tailWrapDeg', Math.sin(time * 2.4 + 0.2) * 2.4)
+      add('handRDeg', Math.sin(time * 1.9 + 0.9) * 1.1)
+      add('handRY', Math.sin(time * 1.7) * 1.2)
+      add('headDipPx', 2.5 * swell)
+      add('headRotDeg', 1.5 * swell)
+      add('earLDeg', -3 * swell)
+      add('earRDeg', 3 * swell)
+      base.blush = 0.35 * swell
+      base.eyeOpenMultiplier *= 0.94
+      base.mouth = swell > 0.3 ? 'small' : 'neutral'
+      break
+    }
+    case 'pet_head': {
+      const pat = damped(3)
+      add('headDipPx', 3.8 * swell)
+      add('headRotDeg', 1.7 * swell)
+      add('earLDeg', -2.4 * swell)
+      add('earRDeg', 2.4 * swell)
+      add('tailDeg', pat * 3.4)
+      add('handLDeg', -1.2 * swell)
+      add('handRDeg', 1.2 * swell)
+      base.blush = 0.22 * swell
+      base.eyeOpenMultiplier *= 1 - 0.36 * swell
+      if (swell > 0.42) base.mouth = 'smile'
+      break
+    }
+    case 'pet_ear': {
+      add('headRotDeg', 2.8 * swell)
+      add('earLDeg', damped(7) * 10)
+      add('earRDeg', 2.2 * swell)
+      add('headDipPx', 1.2 * swell)
+      add('tailDeg', -2.5 * swell)
+      base.blush = 0.32 * swell
+      base.eyeOpenMultiplier *= 0.96
+      if (swell > 0.35) base.mouth = 'small'
+      break
+    }
+    case 'pet_hand': {
+      add('handRDeg', -5 * swell)
+      add('handRY', -6.5 * swell)
+      add('armRDeg', 1.9 * swell)
+      add('tailDeg', damped(2) * 4.2)
+      add('headRotDeg', 1.1 * swell)
+      base.blush = 0.28 * swell
+      base.eyeOpenMultiplier *= 0.97
+      if (swell > 0.38) base.mouth = 'smile'
+      break
+    }
+    case 'pet_tail': {
+      add('tailDeg', damped(6) * 7.5)
+      add('headDipPx', 3.2 * swell)
+      add('earLDeg', -4.8 * swell)
+      add('earRDeg', 4.8 * swell)
+      add('headRotDeg', -1.3 * swell)
+      add('bodyScaleY', -0.008 * swell)
+      base.blush = 0.5 * swell
+      base.eyeOpenMultiplier *= 0.9
+      if (swell > 0.3) base.mouth = 'small'
+      break
+    }
+  }
+
+  base.eyeOpen = Math.max(0, Math.min(1, base.eyeOpen * base.eyeOpenMultiplier))
+  return base
+}
+
+return {sampleMotion,ACTION_DURATIONS,ACTION_STATES}})();
+/**
+ * 鲸鱼郎 · 正面分层 Canvas 2D 伪 Live2D 渲染器。
+ *
+ * 只使用本地透明分层 PNG。素材未入库（核心层不齐）时进入显式的「立绘待入库」状态，
+ * 不加载参考图、不伪装成已完成立绘。接口：
+ *   init(container, { outfit, base, fps }) / setOutfit(id) / play(action)
+ *   setSpeaking(bool) / setPointer(x, y) / renderAt(t, pointer) / destroy()
+ */
+
+
+
+const PI = Math.PI
+const OUTFIT_IDS = ['prince', 'suit', 'whiteshirt', 'bartender', 'shota', 'maleservant']
+const OUTFIT_NAMES = {
+  prince: '贵族王子', suit: '西装', whiteshirt: '白衬衫',
+  bartender: '调酒师', shota: '蓝白校服', maleservant: '小男仆',
+}
+const BODY_NAMES = { chibi: '三头身 Q 版' }
+const EYE_OPEN_RE = /^(eye_white|iris|pupil|highlight)_(l|r)$/
+
+const FALLBACK_WHALE = [
+  '<svg class="jl-art-whale" viewBox="0 0 120 120" aria-hidden="true">',
+  '<defs><linearGradient id="jlWhaleG" x1="0" y1="0" x2="1" y2="1">',
+  '<stop offset="0" stop-color="#8fd7ff"/><stop offset=".55" stop-color="#4d8fe6"/><stop offset="1" stop-color="#244a94"/>',
+  '</linearGradient></defs>',
+  '<circle cx="60" cy="60" r="54" fill="none" stroke="#74a9d9" stroke-opacity=".28" stroke-width="1.5"/>',
+  '<circle cx="60" cy="60" r="43" fill="none" stroke="#74a9d9" stroke-opacity=".16" stroke-width="1"/>',
+  '<path d="M22 66c7-19 25-30 47-28 12 1 21 7 28 16 6-1 10-4 13-9 1 9 0 16-3 22 4 2 8 6 10 11-9-3-18-3-27 1-10 11-25 17-42 15-14-2-24-11-26-28Z" fill="url(#jlWhaleG)"/>',
+  '<path d="M38 72c11 8 28 10 43 3-9 11-24 15-37 11-4-3-6-8-6-14Z" fill="#d9f0ff" fill-opacity=".8"/>',
+  '<circle cx="54" cy="56" r="3.1" fill="#0b1a36"/><circle cx="55.2" cy="55" r="1" fill="#fff"/>',
+  '<path d="M68 67c3 3 7 4 11 3" fill="none" stroke="#173766" stroke-width="2.2" stroke-linecap="round"/>',
+  '<path d="M78 37c4-4 8-5 12-4" fill="none" stroke="#8fd7ff" stroke-width="2.2" stroke-linecap="round"/>',
+  '<path d="M28 40l2.4 5.2L36 47.7l-5.6 2.4L28 55.4l-2.4-5.3L20 47.7l5.6-2.5Z" fill="#aee4ff" fill-opacity=".8"/>',
+  '<circle cx="92" cy="34" r="1.8" fill="#c6ebff" fill-opacity=".75"/>',
+  '</svg>',
+].join('')
+
+const FALLBACK_TEMPLATE = [
+  '<div class="jl-art-pending-card">',
+  '  <div class="jl-art-emblem">', FALLBACK_WHALE, '</div>',
+  '  <div class="jl-art-copy">',
+  '    <span class="jl-art-kicker">JINGYULANG · ART PENDING</span>',
+  '    <strong class="jl-art-title">鲸鱼郎 · 立绘待入库</strong>',
+  '    <span class="jl-art-hint"></span>',
+  '    <span class="jl-art-meta"></span>',
+  '  </div>',
+  '</div>',
+].join('\n')
+
+const rad = (degrees) => degrees * PI / 180
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
+const encodeRel = (rel) => String(rel).split('/').map(encodeURIComponent).join('/')
+
+function rotateAround(ctx, point, angle) {
+  ctx.translate(point.x, point.y)
+  ctx.rotate(angle)
+  ctx.translate(-point.x, -point.y)
+}
+
+class AvatarRenderer {
+  constructor() {
+    this.container = null
+    this.canvas = null
+    this.ctx = null
+    this.fallbackEl = null
+    this.rig = null
+    this.images = null
+    this.outfit = 'prince'
+    this.action = 'idle'
+    this.speaking = false
+    this.ready = Promise.resolve(false)
+
+    this._base = '/dsh-jingyulang'
+    this._fps = 30
+    this._time = 0
+    this._actionStartedAt = 0
+    this._pointer = null
+    this._tracker = null
+    this._raf = 0
+    this._lastTickAt = 0
+    this._loadSerial = 0
+    this._view = null
+    this._dpr = 1
+    this._reduced = false
+    this._eyeBuffers = {}
+    this._noseSprite = null
+    this._listeners = []
+    this._observer = null
+    this._contextLost = false
+
+    this._statsAt = 0
+    this._statsFrames = 0
+    this._tick = this._tick.bind(this)
+  }
+
+  init(container, opts = {}) {
+    this.destroy()
+    if (!container || typeof container.appendChild !== 'function') return this
+    this.container = container
+    this._base = String(opts.base || '/dsh-jingyulang').replace(/\/+$/, '')
+    this._rigProvider = opts.rigProvider
+    this._fps = opts.fps === 60 ? 60 : 30
+    this._reduced = Boolean(opts.reducedMotion)
+    if (!this._reduced && window.matchMedia) {
+      this._motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+      this._reduced = Boolean(this._motionQuery.matches)
+    }
+
+    container.replaceChildren()
+    container.classList.add('jl-avatar-host')
+    container.dataset.avatarRenderer = 'layered-canvas2d'
+    container.dataset.avatarState = 'loading'
+    container.dataset.avatarOutfit = opts.outfit || 'prince'
+
+    const canvas = document.createElement('canvas')
+    canvas.className = 'jl-avatar-canvas'
+    canvas.setAttribute('role', 'img')
+    canvas.setAttribute('aria-label', '鲸鱼郎')
+    container.appendChild(canvas)
+    this.canvas = canvas
+    this._fallbackEl = document.createElement('div')
+    this._fallbackEl.className = 'jl-avatar-fallback'
+    container.appendChild(this._fallbackEl)
+
+    try {
+      this.ctx = canvas.getContext('2d', { alpha: true, willReadFrequently: Boolean(opts.frameExport) })
+    } catch { this.ctx = null }
+    if (!this.ctx) {
+      this._contextLost = true
+      this._showFallback('error', { error: '当前环境不能创建 2D Canvas' }, opts.outfit)
+      this.ready = Promise.resolve(false)
+      return this
+    }
+
+    this._listen(document, 'visibilitychange', () => {
+      if (document.hidden) {
+        cancelAnimationFrame(this._raf); this._raf = 0
+      } else if (this.rig) {
+        this._lastTickAt = 0
+        this._schedule()
+      }
+    })
+    this._listen(window, 'resize', () => { this._resize() })
+    this._listen(window, 'pagehide', () => this.destroy())
+    this._listen(canvas, 'contextlost', (event) => { event.preventDefault?.(); this._contextLost = true; cancelAnimationFrame(this._raf); this._raf = 0 })
+    this._listen(canvas, 'contextrestored', () => {
+      this._contextLost = false
+      if (this.rig) { this._schedule(); this._drawCanvas() }
+    })
+    if (this._motionQuery && this._motionQuery.addEventListener) {
+      this._listen(this._motionQuery, 'change', (event) => { this._reduced = Boolean(event.matches) })
+    }
+    if (window.ResizeObserver) {
+      this._observer = new ResizeObserver(() => this._resize())
+      this._observer.observe(container)
+    }
+    this._resize()
+
+    const outfit = OUTFIT_IDS.includes(opts.outfit) ? opts.outfit : 'prince'
+    this.ready = this.setOutfit(outfit)
+    return this
+  }
+
+  _listen(target, name, fn) {
+    target.addEventListener(name, fn)
+    this._listeners.push([target, name, fn])
+  }
+
+  async setOutfit(outfit) {
+    if (!OUTFIT_IDS.includes(outfit) || !this.container) return false
+    this.outfit = outfit
+    this.container.dataset.avatarOutfit = outfit
+    const serial = ++this._loadSerial
+    if (!this.rig) this._showFallback('loading', {}, outfit)
+    try {
+      const response = this._rigProvider ? null : await fetch(`${this._base}/api/assets/rig?outfit=${encodeURIComponent(outfit)}`, {
+        headers: { accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
+      const payload = this._rigProvider ? await this._rigProvider(outfit) : await response.json().catch(() => ({}))
+      if (serial !== this._loadSerial || !this.container) return false
+      if (response?.ok === false || !payload.ok || !payload.rig) {
+        this._showFallback('pending', payload, outfit)
+        return false
+      }
+      const rig = payload.rig
+      this._assertRig(rig)
+      const assetBase = String(payload.assetBase || `${this._base}/static/assets/`)
+      const files = new Set()
+      for (const layer of rig.layers) files.add(layer.src)
+      for (const src of Object.values(rig.mouths || {})) files.add(src)
+      for (const pose of Object.values(rig.poses || {})) {
+        if (pose.mode === 'full' && pose.available) files.add(pose.src)
+        if (pose.mode === 'overlay' && pose.available) for (const layer of pose.layers) files.add(layer.src)
+      }
+      const entries = await Promise.all([...files].map(async (rel) => {
+        if (this.images?.[rel] && this.assetBase === assetBase) return [rel, this.images[rel]]
+        const box = rig.sprites?.[rel]
+        if (box) {
+          try {
+            const image = await this._loadImage(assetBase + 'sprites/' + encodeRel(rel))
+            if (image.naturalWidth === box[2] && image.naturalHeight === box[3]) {
+              image.layerBox = box
+              return [rel, image]
+            }
+          } catch { /* Full-size sources also work on their own. */ }
+        }
+        return [rel, await this._loadImage(assetBase + encodeRel(rel))]
+      }))
+      if (serial !== this._loadSerial || !this.container) return false
+      const images = Object.fromEntries(entries)
+      this.rig = rig
+      this.images = images
+      this.assetBase = assetBase
+      this._tracker = new EyeTracker(rig.eyeTracking || {})
+      this._noseSprite = this._makeNoseSprite(images[rig.layers.find((l) => l.id === 'head_base')?.src], rig)
+      this._time = 0
+      this._actionStartedAt = 0
+      this.action = 'idle'
+      this._lastTickAt = 0
+      this._statsAt = 0
+      this._statsFrames = 0
+      this._pointer = null
+      this._fallbackEl.hidden = true
+      this._fallbackEl.replaceChildren()
+      this.canvas.style.display = 'block'
+      this._setReadyAttributes()
+      this._resize()
+      this._schedule()
+      return true
+    } catch (err) {
+      if (serial !== this._loadSerial || !this.container) return false
+      this._showFallback('pending', { error: String(err?.message || err) }, outfit)
+      return false
+    }
+  }
+
+  _assertRig(rig) {
+    if (rig?.body !== 'chibi' || rig.headUnits !== 3) throw new Error('角色骨架不匹配')
+    if (!rig || !(rig.canvas?.width > 0) || !(rig.canvas?.height > 0)) throw new Error('rig 画布无效')
+    if (!Array.isArray(rig.layers) || rig.layers.length < 30) throw new Error('rig 图层不完整')
+    if (!rig.face || !Array.isArray(rig.face.headCenter) || !Array.isArray(rig.face.eyeBoxL) || !Array.isArray(rig.face.eyeBoxR)) {
+      throw new Error('rig 面部锚点不完整')
+    }
+    if (!rig.layers.some((layer) => layer.id === 'head_base')) throw new Error('rig 缺少 head_base')
+  }
+
+  _loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image()
+      let settled = false
+      const finish = (err) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        image.onload = image.onerror = null
+        if (err) { image.src = ''; reject(err) } else resolve(image)
+      }
+      const timer = setTimeout(() => finish(new Error(`图片加载超时：${src}`)), 12000)
+      image.onload = () => finish()
+      image.onerror = () => finish(new Error(`图片加载失败：${src}`))
+      image.decoding = 'async'
+      image.src = src
+    })
+  }
+
+  _makeNoseSprite(image, rig) {
+    if (!image || !rig?.face?.nose) return null
+    try {
+      const [nx, ny] = rig.face.nose
+      const radius = Math.max(12, Number(rig.face.noseRadius) || 60)
+      const pad = Math.ceil(radius * 0.28)
+      const side = Math.ceil((radius + pad) * 2)
+      const sprite = document.createElement('canvas')
+      sprite.width = side
+      sprite.height = side
+      const g = sprite.getContext('2d')
+      if (!g) return null
+      const W = rig.canvas.width
+      const H = rig.canvas.height
+      const iw = image.layerBox ? W : image.naturalWidth || W
+      const ih = image.layerBox ? H : image.naturalHeight || H
+      g.drawImage(
+        image,
+        (nx - radius - pad - (image.layerBox?.[0] || 0)) * iw / W, (ny - radius - pad - (image.layerBox?.[1] || 0)) * ih / H,
+        side * iw / W, side * ih / H,
+        0, 0, side, side,
+      )
+      g.globalCompositeOperation = 'destination-in'
+      const gradient = g.createRadialGradient(side / 2, side / 2, radius * 0.52, side / 2, side / 2, radius * 0.94)
+      gradient.addColorStop(0, 'rgba(0,0,0,1)')
+      gradient.addColorStop(0.74, 'rgba(0,0,0,.97)')
+      gradient.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = gradient
+      g.fillRect(0, 0, side, side)
+      return { canvas: sprite, pad, side, radius }
+    } catch { return null }
+  }
+
+  _setReadyAttributes() {
+    const rig = this.rig
+    const poses = Object.entries(rig.poseSupport || {}).filter(([, ok]) => ok).map(([id]) => id)
+    const name = OUTFIT_NAMES[this.outfit] || this.outfit
+    this.container.dataset.avatarState = 'ready'
+    this.container.dataset.avatarRenderer = 'layered-canvas2d'
+    this.container.dataset.avatarView = 'front'
+    this.container.dataset.avatarBody = rig.body
+    this.container.dataset.avatarPoseSupport = poses.join(' ')
+    this.container.dataset.avatarArtComplete = String(Boolean(rig.complete))
+    this.container.dataset.avatarCapabilities = [
+      'blink', 'glance', 'eye-tracking', 'head-parallax', 'breath',
+      ...poses,
+      ...ACTION_STATES.filter((id) => id !== 'lie_down' && id !== 'tail_wrap'),
+    ].join(' ')
+    this.container.dataset.avatarAction = 'idle'
+    this.canvas.style.display = 'block'
+    this.canvas.setAttribute('aria-label', `鲸鱼郎，${name}，${BODY_NAMES[rig.body] || rig.body}`)
+  }
+
+  _showFallback(kind, payload = {}, requestedOutfit = this.outfit) {
+    cancelAnimationFrame(this._raf)
+    this._raf = 0
+    this.rig = null
+    this.images = null
+    this._tracker = null
+    this._noseSprite = null
+    if (!this.container) return
+    if (this.canvas) this.canvas.style.display = 'none'
+    const outfit = OUTFIT_IDS.includes(requestedOutfit) ? requestedOutfit : 'prince'
+    this.container.dataset.avatarOutfit = outfit
+    this.container.dataset.avatarView = 'front'
+    this.container.dataset.avatarCapabilities = ''
+    this.container.dataset.avatarPoseSupport = ''
+    this.container.dataset.avatarArtComplete = 'false'
+    this.container.dataset.avatarRenderer = 'art-pending'
+    this.container.dataset.avatarState = kind === 'loading' ? 'loading' : 'art-pending'
+    this.container.dataset.avatarAction = 'idle'
+    if (this._fallbackEl) {
+      this._fallbackEl.hidden = false
+      this._fallbackEl.innerHTML = FALLBACK_TEMPLATE
+      const title = this._fallbackEl.querySelector('.jl-art-title')
+      const hint = this._fallbackEl.querySelector('.jl-art-hint')
+      const meta = this._fallbackEl.querySelector('.jl-art-meta')
+      if (title) title.textContent = kind === 'loading' ? '鲸鱼郎 · 正在读取分层素材' : '鲸鱼郎 · 立绘待入库'
+      if (hint) {
+        hint.textContent = kind === 'loading'
+          ? '正在检查本地图层与锚点…'
+          : (payload?.error && !String(payload.error).includes('素材') ? `素材读取失败：${payload.error}` : '最终分层 PNG 尚未入库。聊天、记忆与换装选择已可使用。')
+      }
+      if (meta) {
+        const missing = Array.isArray(payload?.missing) ? payload.missing.length : Number(payload?.missingCoreCount) || 0
+        meta.textContent = `${OUTFIT_NAMES[outfit]}${payload?.body ? ` · ${BODY_NAMES[payload.body] || payload.body}` : ''}${missing ? ` · 核心缺口 ${missing} 项` : ''}`
+      }
+    }
+  }
+
+  play(actions) {
+    let next = actions
+    if (Array.isArray(next)) next = next.length ? next[next.length - 1] : 'idle'
+    const normalized = this._normalizeAction(next)
+    this.action = normalized
+    this._actionStartedAt = this._time
+    if (this.container) {
+      this.container.dataset.avatarAction = normalized
+      this.container.dataset.avatarReplay = String((Number(this.container.dataset.avatarReplay) || 0) + 1)
+    }
+    this._lastTickAt = 0
+    this._schedule()
+    return normalized
+  }
+
+  _normalizeAction(action) {
+    if (typeof action !== 'string' || !ACTION_DURATIONS[action]) return 'idle'
+    if (action === 'lie_down' && !this.rig?.poseSupport?.lie_down) return 'idle'
+    if (action === 'tail_wrap' && !this.rig?.poseSupport?.tail_wrap) return 'idle'
+    return action
+  }
+
+  setSpeaking(on) {
+    this.speaking = Boolean(on)
+    if (this.container) this.container.classList.toggle('jl-speaking', this.speaking)
+    this._lastTickAt = 0
+    this._schedule()
+  }
+
+  /** Pointer in avatar-local CSS pixels. Pass null when it leaves the window. */
+  setPointer(x, y) {
+    if (x === null || x === undefined || y === null || y === undefined || !Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) {
+      this._pointer = null
+    } else {
+      this._pointer = { x: Number(x), y: Number(y) }
+    }
+    this._schedule()
+  }
+
+  _resize() {
+    if (!this.container || !this.canvas) return
+    const rect = this.container.getBoundingClientRect()
+    const width = Math.max(1, rect.width)
+    const height = Math.max(1, rect.height)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    this._dpr = dpr
+    const cw = Math.max(1, Math.round(width * dpr))
+    const ch = Math.max(1, Math.round(height * dpr))
+    if (this.canvas.width !== cw || this.canvas.height !== ch) {
+      this.canvas.width = cw
+      this.canvas.height = ch
+    }
+    if (this.rig) {
+      const W = this.rig.canvas.width
+      const H = this.rig.canvas.height
+      const padX = 6
+      const padTop = 4
+      const padBottom = 2
+      const sc = Math.max(0.001, Math.min((width - padX * 2) / W, (height - padTop - padBottom) / H))
+      this._view = {
+        width, height, sc,
+        ox: (width - W * sc) / 2,
+        oy: height - padBottom - H * sc,
+      }
+    } else {
+      this._view = { width, height, sc: 1, ox: 0, oy: 0 }
+    }
+    if (this.rig) this._drawCanvas()
+  }
+
+  _headCenterCss() {
+    if (!this.rig || !this._view) return { x: 0, y: 0 }
+    const [x, y] = this.rig.face.headCenter
+    return { x: this._view.ox + x * this._view.sc, y: this._view.oy + y * this._view.sc }
+  }
+
+  _currentFps() {
+    if (!this._tracker) return this._fps
+    const state = this._tracker.snapshot()
+    const active = Math.abs(state.x) + Math.abs(state.y) > .01 || state.inTrigger || this.action !== 'idle' || this.speaking
+    if (active) return this._fps
+    return Math.min(this._fps, this._reduced ? 8 : 12)
+  }
+
+  _schedule() {
+    if (!this.container || !this.rig || this._contextLost || document.hidden || this._raf) return
+    this._raf = requestAnimationFrame(this._tick)
+  }
+
+  _tick(now) {
+    this._raf = 0
+    if (!this.container || !this.rig || document.hidden || this._contextLost) return
+    const fps = this._currentFps()
+    const interval = 1000 / fps
+    if (!this._lastTickAt || now - this._lastTickAt >= interval - 1) {
+      const step = 1 / fps
+      this._lastTickAt = now
+      this._time += step
+      this._advanceAction()
+      this._stepTracker(step)
+      this._drawCanvas()
+      this._statsFrames++
+      if (!this._statsAt) this._statsAt = now
+      if (now - this._statsAt >= 1000) {
+        this.container.dataset.avatarFps = String(Math.round(this._statsFrames * 1000 / (now - this._statsAt)))
+        this.container.dataset.avatarFpsMode = this._tracker?.snapshot().inTrigger || this.action !== 'idle' || this.speaking ? 'active' : 'idle'
+        this._statsFrames = 0
+        this._statsAt = now
+      }
+    }
+    this._schedule()
+  }
+
+  _advanceAction() {
+    if (this.action === 'idle') return
+    const duration = ACTION_DURATIONS[this.action]
+    if (duration && this._time - this._actionStartedAt >= duration) {
+      this.action = 'idle'
+      if (this.container) this.container.dataset.avatarAction = 'idle'
+    }
+  }
+
+  _stepTracker(dt) {
+    if (!this._tracker) return
+    this._tracker.setPointer(this._pointer, this._headCenterCss())
+    this._tracker.step(dt)
+  }
+
+  /** Deterministic frame export: set absolute t and (optionally) pointer, snap spring to target. */
+  renderAt(t, pointer = null) {
+    if (!this.rig || !this.ctx) return false
+    this._pointer = pointer && Number.isFinite(pointer.x) && Number.isFinite(pointer.y) ? { x: Number(pointer.x), y: Number(pointer.y) } : null
+    this._time = Number.isFinite(Number(t)) ? Number(t) : 0
+    this._advanceAction()
+    this._tracker.settle(this._pointer, this._headCenterCss())
+    this._drawCanvas()
+    return true
+  }
+
+  _drawCanvas() {
+    if (!this.rig || !this.ctx || !this._view) return
+    try {
+      this._draw()
+    } catch (err) {
+      this._showFallback('error', { error: String(err?.message || err) }, this.outfit)
+    }
+  }
+
+  _draw() {
+    const rig = this.rig
+    const view = this._view
+    const ctx = this.ctx
+    const sc = view.sc
+    const ox = view.ox
+    const oy = view.oy
+    const W = rig.canvas.width
+    const H = rig.canvas.height
+    const dpr = this._dpr
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, view.width, view.height)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+
+    const motion = sampleMotion(this._time, {
+      action: this.action,
+      actionElapsed: this._time - this._actionStartedAt,
+      speaking: this.speaking,
+      reducedMotion: this._reduced,
+    })
+    const track = rig.eyeTracking || {}
+    const maxOffset = Number(track.maxOffsetPx) || 10
+    const headTurn = Number(track.headRotationDeg) || 3.2
+    const snap = this._tracker ? this._tracker.snapshot() : { x: 0, y: 0 }
+    const eye = this._reduced ? { x: snap.x * 0.25, y: snap.y * 0.25 } : { x: snap.x, y: snap.y }
+    const mouthImage = rig.mouths && rig.mouths[motion.mouth] && this.images[rig.mouths[motion.mouth]]
+    const headPivot = { x: ox + rig.face.pivot[0] * sc, y: oy + rig.face.pivot[1] * sc }
+
+    const drawLayerImage = (image) => {
+      if (!image) return
+      const [x, y, w, h] = image.layerBox || [0, 0, W, H]
+      ctx.drawImage(image, ox + x * sc, oy + y * sc, w * sc, h * sc)
+    }
+    // Full pose layer for lying down: no eye tracking, just a slow breath around the anchor.
+    const liePose = rig.poses?.lie_down
+    if (motion.pose === 'lie_down' && liePose?.available && this.images[liePose.src]) {
+      ctx.save()
+      const ax = ox + W * sc / 2
+      const ay = oy + H * sc
+      ctx.translate(ax, ay)
+      ctx.scale(motion.bodyScaleX, motion.bodyScaleY)
+      ctx.translate(-ax, -ay)
+      drawLayerImage(this.images[liePose.src])
+      ctx.restore()
+      return
+    }
+
+    let layers = rig.layers
+    const wrapPose = rig.poses?.tail_wrap
+    if (motion.pose === 'tail_wrap' && wrapPose?.available && wrapPose.layers.every((layer) => this.images[layer.src])) {
+      const hide = new Set(wrapPose.hide || [])
+      layers = rig.layers.filter((layer) => !hide.has(layer.id)).concat(wrapPose.layers)
+    }
+
+    const point = (name) => {
+      const p = rig.face[name] || [W / 2, H / 2]
+      return { x: ox + p[0] * sc, y: oy + p[1] * sc }
+    }
+    const box = (name) => {
+      const b = rig.face[name] || [0, 0, 1, 1]
+      return { x: ox + b[0] * sc, y: oy + b[1] * sc, w: b[2] * sc, h: b[3] * sc }
+    }
+    const eyeBoxes = { l: box('eyeBoxL'), r: box('eyeBoxR') }
+    const eyeTravelRatio = Number(track.pupilTravelRatio) || 0.3
+
+    const applyBase = (layer, depthOverride = null) => {
+      const ax = ox + W * sc / 2
+      const ay = oy + H * sc
+      ctx.translate(ax, ay)
+      ctx.scale(motion.bodyScaleX, motion.bodyScaleY)
+      ctx.translate(-ax, -ay)
+      const depth = depthOverride === null ? Number(layer.depth) || 0 : depthOverride
+      ctx.translate(eye.x * maxOffset * depth, eye.y * maxOffset * depth)
+      if (layer.attach === 'head') {
+        ctx.translate(headPivot.x, headPivot.y + motion.headY + motion.headDipPx)
+        ctx.rotate(rad(motion.headRotDeg + eye.x * headTurn))
+        ctx.translate(-headPivot.x, -headPivot.y)
+      }
+    }
+
+    const applyMotion = (layer) => {
+      switch (layer.motion) {
+        case 'ear_l': rotateAround(ctx, point('earL'), rad(motion.earLDeg)); break
+        case 'ear_r': rotateAround(ctx, point('earR'), rad(motion.earRDeg)); break
+        case 'tail': rotateAround(ctx, point('tailRoot'), rad(motion.tailDeg)); break
+        case 'tail_wrap': rotateAround(ctx, point('tailRoot'), rad(motion.tailWrapDeg)); break
+        case 'tail_wrap_hand':
+          rotateAround(ctx, point('handR'), rad(motion.handRDeg))
+          ctx.translate(0, motion.handRY * sc * 1.5)
+          break
+        case 'arm_l': rotateAround(ctx, point('armL'), rad(motion.armLDeg)); break
+        case 'arm_r': rotateAround(ctx, point('armR'), rad(motion.armRDeg)); break
+        case 'hand_l':
+          rotateAround(ctx, point('armL'), rad(motion.armLDeg))
+          rotateAround(ctx, point('handL'), rad(motion.handLDeg))
+          ctx.translate(0, motion.handLY)
+          break
+        case 'hand_r':
+          rotateAround(ctx, point('armR'), rad(motion.armRDeg))
+          rotateAround(ctx, point('handR'), rad(motion.handRDeg))
+          ctx.translate(0, motion.handRY * sc * 1.5)
+          break
+        case 'hair': rotateAround(ctx, headPivot, rad(motion.hairDeg)); break
+        case 'hair_l': rotateAround(ctx, headPivot, rad(motion.hairLDeg)); break
+        case 'hair_r': rotateAround(ctx, headPivot, rad(motion.hairRDeg)); break
+        default: break
+      }
+    }
+
+
+
+    const open = clamp(motion.eyeOpen, 0, 1)
+    const closed = 1 - open
+
+    for (const layer of layers) {
+      if (this.hiddenLayers?.has(layer.id)) continue
+      const image = layer.id === 'mouth' && mouthImage ? mouthImage : this.images[layer.src]
+      if (!image) continue
+      ctx.save()
+      applyBase(layer)
+      const eyeMatch = EYE_OPEN_RE.exec(layer.id)
+      if (eyeMatch) {
+        // One small surface per eye. Source-atop constrains the gaze to the painted sclera.
+        const side = eyeMatch[2]
+        const b = eyeBoxes[side]
+        if (eyeMatch[1] === 'eye_white' && open > .015) {
+          const buffer = this._eyeBuffers[side] ||= document.createElement('canvas')
+          const [x, y, w, h] = rig.face['eyeBox' + side.toUpperCase()]
+          if (buffer.width !== w || buffer.height !== h) { buffer.width = w; buffer.height = h }
+          const g = buffer.getContext('2d')
+          g.clearRect(0, 0, w, h)
+          if (image.layerBox) g.drawImage(image, 0, h * closed * .56, w, h * open)
+          else g.drawImage(image, x, y, w, h, 0, h * closed * .56, w, h * open)
+          g.globalCompositeOperation = 'source-atop'
+          for (const part of ['iris', 'pupil', 'highlight']) {
+            const id = part + '_' + side
+            if (this.hiddenLayers?.has(id)) continue
+            const piece = this.images[rig.layers.find(l => l.id === id).src]
+            const [px, py, pw, ph] = piece.layerBox || [0, 0, W, H]
+            g.drawImage(piece, px - x + eye.x * w * eyeTravelRatio, py - y + eye.y * h * .22, pw, ph)
+          }
+          g.globalCompositeOperation = 'source-over'
+          ctx.drawImage(buffer, b.x, b.y, b.w, b.h)
+        }
+      } else if (layer.id === 'eyelid_upper_l' || layer.id === 'eyelid_upper_r' || layer.id === 'eyelid_lower_l' || layer.id === 'eyelid_lower_r') {
+        const side = layer.id.endsWith('_l') ? 'l' : 'r'
+        const b = eyeBoxes[side]
+        const upper = layer.id.startsWith('eyelid_upper')
+        ctx.translate(0, (upper ? closed * b.h * 0.56 : -closed * b.h * 0.44))
+        drawLayerImage(image)
+      } else {
+        applyMotion(layer)
+        drawLayerImage(image)
+      }
+      ctx.restore()
+
+      // The nose is the nearest plane. Re-draw a feathered patch from head_base one depth
+      // step further than the cheeks so nose > cheek > ear displacement is real, not just
+      // a number in a diagram.
+      if (layer.id === 'head_base' && this._noseSprite) {
+        ctx.save()
+        applyBase(layer, 1)
+        const [nx, ny] = rig.face.nose
+        const spr = this._noseSprite
+        ctx.drawImage(
+          spr.canvas,
+          ox + (nx - spr.radius - spr.pad) * sc,
+          oy + (ny - spr.radius - spr.pad) * sc,
+          spr.side * sc, spr.side * sc,
+        )
+        ctx.restore()
+      }
+    }
+  }
+
+  _updatePointerFromEvent(event) {
+    const rect = this.container?.getBoundingClientRect()
+    if (!rect) return
+    this.setPointer(event.clientX - rect.left, event.clientY - rect.top)
+  }
+
+  /** Bind pointermove/pointerleave on the window for browser previews. */
+  attachPointerEvents(target = window) {
+    const move = (event) => this._updatePointerFromEvent(event)
+    const leave = () => this.setPointer(null)
+    this._listen(target, 'pointermove', move)
+    this._listen(document.documentElement, 'pointerleave', leave)
+    this._listen(window, 'blur', leave)
+  }
+
+  getDebugState() {
+    return {
+      outfit: this.outfit, action: this.action, time: this._time,
+      state: this.container?.dataset.avatarState || 'unmounted',
+      body: this.rig?.body || null,
+      viewport: this._view, tracker: this._tracker?.snapshot() || null,
+      noseSprite: Boolean(this._noseSprite),
+    }
+  }
+
+  destroy() {
+    cancelAnimationFrame(this._raf)
+    this._raf = 0
+    this._loadSerial++
+    if (this._observer) { try { this._observer.disconnect() } catch {} this._observer = null }
+    for (const [target, name, fn] of this._listeners) {
+      try { target.removeEventListener(name, fn) } catch {}
+    }
+    this._listeners = []
+    if (this._motionQuery && this._motionQuery.removeEventListener) {
+      try { this._motionQuery.removeEventListener('change', this._motionQueryListener) } catch {}
+    }
+    if (this.container) {
+      try { this.container.replaceChildren() } catch {}
+      this.container.classList.remove('jl-avatar-host', 'jl-speaking')
+      for (const key of ['avatarState', 'avatarRenderer', 'avatarOutfit', 'avatarView', 'avatarCapabilities', 'avatarAction', 'avatarFps', 'avatarBody', 'avatarPoseSupport', 'avatarArtComplete', 'avatarFpsMode']) {
+        delete this.container.dataset[key]
+      }
+    }
+    this.container = null
+    this.canvas = null
+    this.ctx = null
+    this._fallbackEl = null
+    this.rig = null
+    this.images = null
+    this._tracker = null
+    this._noseSprite = null
+    this._view = null
+    this._pointer = null
+    this.ready = Promise.resolve(false)
+  }
+}
+
+
+
+const rigs={"prince":{"sprites":{"character/chibi/hair/back_hair.png":[472,117,1108,960],"character/chibi/base/head_base.png":[720,493,607,564],"character/chibi/hair/front_hair.png":[458,96,1167,855],"character/chibi/hair/side_hair_l.png":[444,544,364,406],"character/chibi/hair/side_hair_r.png":[1245,526,308,411],"character/chibi/ears/ear_l.png":[502,795,259,177],"character/chibi/ears/ear_r.png":[1287,795,259,177],"character/chibi/body/tail.png":[1165,1450,749,728],"character/chibi/poses/tail_wrap_tail.png":[590,1725,916,306],"character/chibi/poses/tail_wrap_hand.png":[1366,1834,149,172],"character/chibi/body/hand_l.png":[536,1835,158,195],"character/chibi/body/hand_r.png":[1346,1835,158,195],"character/chibi/base/neck.png":[954,995,140,147],"character/chibi/base/body.png":[867,1193,311,598],"character/chibi/mouth/mouth_neutral.png":[1003,976,42,12],"character/chibi/mouth/mouth_small.png":[1000,973,48,18],"character/chibi/mouth/mouth_open.png":[987,959,74,46],"character/chibi/mouth/mouth_surprised.png":[999,951,50,62],"character/chibi/mouth/mouth_smile.png":[986,974,77,16],"character/chibi/eyes/eye_white_l.png":[768,786,190,147],"character/chibi/eyes/iris_l.png":[795,781,136,149],"character/chibi/eyes/pupil_l.png":[843,830,40,49],"character/chibi/eyes/highlight_l.png":[858,807,27,27],"character/chibi/eyes/eyelid_upper_l.png":[744,765,228,58],"character/chibi/eyes/eyelid_lower_l.png":[798,915,130,18],"character/chibi/eyes/brow_l.png":[750,683,180,21],"character/chibi/eyes/eye_white_r.png":[1090,786,190,147],"character/chibi/eyes/iris_r.png":[1117,781,136,149],"character/chibi/eyes/pupil_r.png":[1165,830,40,49],"character/chibi/eyes/highlight_r.png":[1159,807,27,27],"character/chibi/eyes/eyelid_upper_r.png":[1066,765,228,58],"character/chibi/eyes/eyelid_lower_r.png":[1120,915,130,18],"character/chibi/eyes/brow_r.png":[1072,683,180,21],"costume/prince/arm_l.png":[529,1182,333,720],"costume/prince/arm_r.png":[1179,1182,315,720],"costume/prince/accessory.png":[858,1160,337,278],"costume/prince/costume_base.png":[678,1674,667,1304],"costume/prince/costume_overlay.png":[730,1060,582,630],"costume/prince/lie_down.png":[126,2050,1756,875]},"version":1,"character":"jingyulang","id":"chibi/prince","outfit":"prince","outfitName":"贵族王子","body":"chibi","headUnits":3,"canvas":{"width":2048,"height":3072},"anchor":{"x":1024,"y":3072},"face":{"headCenter":[1024,576],"pivot":[1024,1054],"nose":[1024,925],"noseRadius":20,"cheekL":[841,951],"cheekR":[1207,951],"earL":[724,877],"earR":[1324,877],"mouth":[1024,982],"tailRoot":[1215,2025],"tailTip":[1692,1650],"armL":[781,1238],"armR":[1267,1238],"handL":[617,1860],"handR":[1431,1860],"eyeL":[863,851],"eyeBoxL":[768,786,190,147],"eyeR":[1185,851],"eyeBoxR":[1090,786,190,147]},"anchorsCalibrated":true,"layers":[{"id":"tail","src":"character/chibi/body/tail.png","attach":"body","motion":"tail","depth":0.15,"z":0,"body":"chibi"},{"id":"back_hair","src":"character/chibi/hair/back_hair.png","attach":"head","motion":"hair","depth":0.25,"z":1,"body":"chibi"},{"id":"body_base","src":"character/chibi/base/body.png","attach":"body","motion":"breathe","depth":0.25,"z":2,"body":"chibi"},{"id":"costume_base","src":"costume/prince/costume_base.png","attach":"body","motion":"breathe","depth":0.25,"z":3,"body":"chibi"},{"id":"neck","src":"character/chibi/base/neck.png","attach":"body","motion":"breathe","depth":0.25,"z":4,"body":"chibi"},{"id":"costume_overlay","src":"costume/prince/costume_overlay.png","attach":"body","motion":"breathe","depth":0.25,"z":5,"body":"chibi"},{"id":"ear_l","src":"character/chibi/ears/ear_l.png","attach":"head","motion":"ear_l","depth":0.35,"z":6,"body":"chibi"},{"id":"ear_r","src":"character/chibi/ears/ear_r.png","attach":"head","motion":"ear_r","depth":0.35,"z":7,"body":"chibi"},{"id":"head_base","src":"character/chibi/base/head_base.png","attach":"head","motion":"head","depth":0.75,"z":8,"body":"chibi"},{"id":"eye_white_l","src":"character/chibi/eyes/eye_white_l.png","attach":"head","motion":"eye_white_l","depth":0.75,"z":9,"body":"chibi"},{"id":"eye_white_r","src":"character/chibi/eyes/eye_white_r.png","attach":"head","motion":"eye_white_r","depth":0.75,"z":10,"body":"chibi"},{"id":"iris_l","src":"character/chibi/eyes/iris_l.png","attach":"head","motion":"iris_l","depth":0.78,"z":11,"body":"chibi"},{"id":"iris_r","src":"character/chibi/eyes/iris_r.png","attach":"head","motion":"iris_r","depth":0.78,"z":12,"body":"chibi"},{"id":"pupil_l","src":"character/chibi/eyes/pupil_l.png","attach":"head","motion":"pupil_l","depth":0.8,"z":13,"body":"chibi"},{"id":"pupil_r","src":"character/chibi/eyes/pupil_r.png","attach":"head","motion":"pupil_r","depth":0.8,"z":14,"body":"chibi"},{"id":"highlight_l","src":"character/chibi/eyes/highlight_l.png","attach":"head","motion":"highlight_l","depth":0.82,"z":15,"body":"chibi"},{"id":"highlight_r","src":"character/chibi/eyes/highlight_r.png","attach":"head","motion":"highlight_r","depth":0.82,"z":16,"body":"chibi"},{"id":"eyelid_upper_l","src":"character/chibi/eyes/eyelid_upper_l.png","attach":"head","motion":"eyelid_upper_l","depth":0.82,"z":17,"body":"chibi"},{"id":"eyelid_upper_r","src":"character/chibi/eyes/eyelid_upper_r.png","attach":"head","motion":"eyelid_upper_r","depth":0.82,"z":18,"body":"chibi"},{"id":"eyelid_lower_l","src":"character/chibi/eyes/eyelid_lower_l.png","attach":"head","motion":"eyelid_lower_l","depth":0.82,"z":19,"body":"chibi"},{"id":"eyelid_lower_r","src":"character/chibi/eyes/eyelid_lower_r.png","attach":"head","motion":"eyelid_lower_r","depth":0.82,"z":20,"body":"chibi"},{"id":"brow_l","src":"character/chibi/eyes/brow_l.png","attach":"head","motion":"brow_l","depth":0.82,"z":21,"body":"chibi"},{"id":"brow_r","src":"character/chibi/eyes/brow_r.png","attach":"head","motion":"brow_r","depth":0.82,"z":22,"body":"chibi"},{"id":"mouth","src":"character/chibi/mouth/mouth_neutral.png","attach":"head","motion":"mouth","depth":0.82,"z":23,"body":"chibi"},{"id":"front_hair","src":"character/chibi/hair/front_hair.png","attach":"head","motion":"hair","depth":0.85,"z":24,"body":"chibi"},{"id":"side_hair_l","src":"character/chibi/hair/side_hair_l.png","attach":"head","motion":"hair_l","depth":0.84,"z":25,"body":"chibi"},{"id":"side_hair_r","src":"character/chibi/hair/side_hair_r.png","attach":"head","motion":"hair_r","depth":0.84,"z":26,"body":"chibi"},{"id":"arm_l","src":"costume/prince/arm_l.png","attach":"body","motion":"arm_l","depth":0.25,"z":27,"body":"chibi"},{"id":"arm_r","src":"costume/prince/arm_r.png","attach":"body","motion":"arm_r","depth":0.25,"z":28,"body":"chibi"},{"id":"hand_l","src":"character/chibi/body/hand_l.png","attach":"body","motion":"hand_l","depth":0.25,"z":29,"body":"chibi"},{"id":"hand_r","src":"character/chibi/body/hand_r.png","attach":"body","motion":"hand_r","depth":0.25,"z":30,"body":"chibi"},{"id":"accessory","src":"costume/prince/accessory.png","attach":"body","motion":"breathe","depth":0.25,"z":31,"body":"chibi"}],"mouths":{"neutral":"character/chibi/mouth/mouth_neutral.png","small":"character/chibi/mouth/mouth_small.png","open":"character/chibi/mouth/mouth_open.png","surprised":"character/chibi/mouth/mouth_surprised.png","smile":"character/chibi/mouth/mouth_smile.png"},"poses":{"lie_down":{"id":"lie_down","label":"趴着","mode":"full","available":true,"src":"costume/prince/lie_down.png"},"tail_wrap":{"id":"tail_wrap","label":"尾巴绕前","mode":"overlay","available":true,"hide":["tail","hand_r"],"layers":[{"id":"tail_wrap_tail","src":"character/chibi/poses/tail_wrap_tail.png","attach":"body","motion":"tail_wrap","depth":0.45,"available":true},{"id":"tail_wrap_hand","src":"character/chibi/poses/tail_wrap_hand.png","attach":"body","motion":"tail_wrap_hand","depth":0.7,"available":true}]}},"poseSupport":{"lie_down":true,"tail_wrap":true},"states":["idle_breathe","blink","glance","surprised","shy","lie_down","tail_wrap","pet_head","pet_ear","pet_hand","pet_tail"],"eyeTracking":{"triggerRadius":290,"maxOffsetPx":10,"headRotationDeg":3.2,"pupilTravelRatio":0.3,"stiffness":120,"damping":18,"fps":30},"depthScale":{"nose":1,"cheek":0.75,"ear":0.35,"tail":0.15},"coreReady":true,"complete":true,"warnings":[]},"suit":{"sprites":{"character/chibi/hair/back_hair.png":[472,117,1108,960],"character/chibi/base/head_base.png":[720,493,607,564],"character/chibi/hair/front_hair.png":[458,96,1167,855],"character/chibi/hair/side_hair_l.png":[444,544,364,406],"character/chibi/hair/side_hair_r.png":[1245,526,308,411],"character/chibi/ears/ear_l.png":[502,795,259,177],"character/chibi/ears/ear_r.png":[1287,795,259,177],"character/chibi/body/tail.png":[1165,1450,749,728],"character/chibi/poses/tail_wrap_tail.png":[590,1725,916,306],"character/chibi/poses/tail_wrap_hand.png":[1366,1834,149,172],"character/chibi/body/hand_l.png":[536,1835,158,195],"character/chibi/body/hand_r.png":[1346,1835,158,195],"character/chibi/base/neck.png":[954,995,140,147],"character/chibi/base/body.png":[867,1193,311,598],"character/chibi/mouth/mouth_neutral.png":[1003,976,42,12],"character/chibi/mouth/mouth_small.png":[1000,973,48,18],"character/chibi/mouth/mouth_open.png":[987,959,74,46],"character/chibi/mouth/mouth_surprised.png":[999,951,50,62],"character/chibi/mouth/mouth_smile.png":[986,974,77,16],"character/chibi/eyes/eye_white_l.png":[768,786,190,147],"character/chibi/eyes/iris_l.png":[795,781,136,149],"character/chibi/eyes/pupil_l.png":[843,830,40,49],"character/chibi/eyes/highlight_l.png":[858,807,27,27],"character/chibi/eyes/eyelid_upper_l.png":[744,765,228,58],"character/chibi/eyes/eyelid_lower_l.png":[798,915,130,18],"character/chibi/eyes/brow_l.png":[750,683,180,21],"character/chibi/eyes/eye_white_r.png":[1090,786,190,147],"character/chibi/eyes/iris_r.png":[1117,781,136,149],"character/chibi/eyes/pupil_r.png":[1165,830,40,49],"character/chibi/eyes/highlight_r.png":[1159,807,27,27],"character/chibi/eyes/eyelid_upper_r.png":[1066,765,228,58],"character/chibi/eyes/eyelid_lower_r.png":[1120,915,130,18],"character/chibi/eyes/brow_r.png":[1072,683,180,21],"costume/suit/arm_l.png":[542,1189,269,711],"costume/suit/arm_r.png":[1231,1186,259,714],"costume/suit/accessory.png":[700,204,826,824],"costume/suit/costume_base.png":[674,1673,706,1303],"costume/suit/costume_overlay.png":[767,1060,507,630],"costume/suit/lie_down.png":[126,2050,1759,878]},"version":1,"character":"jingyulang","id":"chibi/suit","outfit":"suit","outfitName":"西装","body":"chibi","headUnits":3,"canvas":{"width":2048,"height":3072},"anchor":{"x":1024,"y":3072},"face":{"headCenter":[1024,576],"pivot":[1024,1054],"nose":[1024,925],"noseRadius":20,"cheekL":[841,951],"cheekR":[1207,951],"earL":[724,877],"earR":[1324,877],"mouth":[1024,982],"tailRoot":[1215,2025],"tailTip":[1692,1650],"armL":[781,1238],"armR":[1267,1238],"handL":[617,1860],"handR":[1431,1860],"eyeL":[863,851],"eyeBoxL":[768,786,190,147],"eyeR":[1185,851],"eyeBoxR":[1090,786,190,147]},"anchorsCalibrated":true,"layers":[{"id":"tail","src":"character/chibi/body/tail.png","attach":"body","motion":"tail","depth":0.15,"z":0,"body":"chibi"},{"id":"back_hair","src":"character/chibi/hair/back_hair.png","attach":"head","motion":"hair","depth":0.25,"z":1,"body":"chibi"},{"id":"body_base","src":"character/chibi/base/body.png","attach":"body","motion":"breathe","depth":0.25,"z":2,"body":"chibi"},{"id":"costume_base","src":"costume/suit/costume_base.png","attach":"body","motion":"breathe","depth":0.25,"z":3,"body":"chibi"},{"id":"neck","src":"character/chibi/base/neck.png","attach":"body","motion":"breathe","depth":0.25,"z":4,"body":"chibi"},{"id":"costume_overlay","src":"costume/suit/costume_overlay.png","attach":"body","motion":"breathe","depth":0.25,"z":5,"body":"chibi"},{"id":"ear_l","src":"character/chibi/ears/ear_l.png","attach":"head","motion":"ear_l","depth":0.35,"z":6,"body":"chibi"},{"id":"ear_r","src":"character/chibi/ears/ear_r.png","attach":"head","motion":"ear_r","depth":0.35,"z":7,"body":"chibi"},{"id":"head_base","src":"character/chibi/base/head_base.png","attach":"head","motion":"head","depth":0.75,"z":8,"body":"chibi"},{"id":"eye_white_l","src":"character/chibi/eyes/eye_white_l.png","attach":"head","motion":"eye_white_l","depth":0.75,"z":9,"body":"chibi"},{"id":"eye_white_r","src":"character/chibi/eyes/eye_white_r.png","attach":"head","motion":"eye_white_r","depth":0.75,"z":10,"body":"chibi"},{"id":"iris_l","src":"character/chibi/eyes/iris_l.png","attach":"head","motion":"iris_l","depth":0.78,"z":11,"body":"chibi"},{"id":"iris_r","src":"character/chibi/eyes/iris_r.png","attach":"head","motion":"iris_r","depth":0.78,"z":12,"body":"chibi"},{"id":"pupil_l","src":"character/chibi/eyes/pupil_l.png","attach":"head","motion":"pupil_l","depth":0.8,"z":13,"body":"chibi"},{"id":"pupil_r","src":"character/chibi/eyes/pupil_r.png","attach":"head","motion":"pupil_r","depth":0.8,"z":14,"body":"chibi"},{"id":"highlight_l","src":"character/chibi/eyes/highlight_l.png","attach":"head","motion":"highlight_l","depth":0.82,"z":15,"body":"chibi"},{"id":"highlight_r","src":"character/chibi/eyes/highlight_r.png","attach":"head","motion":"highlight_r","depth":0.82,"z":16,"body":"chibi"},{"id":"eyelid_upper_l","src":"character/chibi/eyes/eyelid_upper_l.png","attach":"head","motion":"eyelid_upper_l","depth":0.82,"z":17,"body":"chibi"},{"id":"eyelid_upper_r","src":"character/chibi/eyes/eyelid_upper_r.png","attach":"head","motion":"eyelid_upper_r","depth":0.82,"z":18,"body":"chibi"},{"id":"eyelid_lower_l","src":"character/chibi/eyes/eyelid_lower_l.png","attach":"head","motion":"eyelid_lower_l","depth":0.82,"z":19,"body":"chibi"},{"id":"eyelid_lower_r","src":"character/chibi/eyes/eyelid_lower_r.png","attach":"head","motion":"eyelid_lower_r","depth":0.82,"z":20,"body":"chibi"},{"id":"brow_l","src":"character/chibi/eyes/brow_l.png","attach":"head","motion":"brow_l","depth":0.82,"z":21,"body":"chibi"},{"id":"brow_r","src":"character/chibi/eyes/brow_r.png","attach":"head","motion":"brow_r","depth":0.82,"z":22,"body":"chibi"},{"id":"mouth","src":"character/chibi/mouth/mouth_neutral.png","attach":"head","motion":"mouth","depth":0.82,"z":23,"body":"chibi"},{"id":"front_hair","src":"character/chibi/hair/front_hair.png","attach":"head","motion":"hair","depth":0.85,"z":24,"body":"chibi"},{"id":"side_hair_l","src":"character/chibi/hair/side_hair_l.png","attach":"head","motion":"hair_l","depth":0.84,"z":25,"body":"chibi"},{"id":"side_hair_r","src":"character/chibi/hair/side_hair_r.png","attach":"head","motion":"hair_r","depth":0.84,"z":26,"body":"chibi"},{"id":"arm_l","src":"costume/suit/arm_l.png","attach":"body","motion":"arm_l","depth":0.25,"z":27,"body":"chibi"},{"id":"arm_r","src":"costume/suit/arm_r.png","attach":"body","motion":"arm_r","depth":0.25,"z":28,"body":"chibi"},{"id":"hand_l","src":"character/chibi/body/hand_l.png","attach":"body","motion":"hand_l","depth":0.25,"z":29,"body":"chibi"},{"id":"hand_r","src":"character/chibi/body/hand_r.png","attach":"body","motion":"hand_r","depth":0.25,"z":30,"body":"chibi"},{"id":"accessory","src":"costume/suit/accessory.png","attach":"head","motion":"breathe","depth":0.84,"z":31,"body":"chibi"}],"mouths":{"neutral":"character/chibi/mouth/mouth_neutral.png","small":"character/chibi/mouth/mouth_small.png","open":"character/chibi/mouth/mouth_open.png","surprised":"character/chibi/mouth/mouth_surprised.png","smile":"character/chibi/mouth/mouth_smile.png"},"poses":{"lie_down":{"id":"lie_down","label":"趴着","mode":"full","available":true,"src":"costume/suit/lie_down.png"},"tail_wrap":{"id":"tail_wrap","label":"尾巴绕前","mode":"overlay","available":true,"hide":["tail","hand_r"],"layers":[{"id":"tail_wrap_tail","src":"character/chibi/poses/tail_wrap_tail.png","attach":"body","motion":"tail_wrap","depth":0.45,"available":true},{"id":"tail_wrap_hand","src":"character/chibi/poses/tail_wrap_hand.png","attach":"body","motion":"tail_wrap_hand","depth":0.7,"available":true}]}},"poseSupport":{"lie_down":true,"tail_wrap":true},"states":["idle_breathe","blink","glance","surprised","shy","lie_down","tail_wrap","pet_head","pet_ear","pet_hand","pet_tail"],"eyeTracking":{"triggerRadius":290,"maxOffsetPx":10,"headRotationDeg":3.2,"pupilTravelRatio":0.3,"stiffness":120,"damping":18,"fps":30},"depthScale":{"nose":1,"cheek":0.75,"ear":0.35,"tail":0.15},"coreReady":true,"complete":true,"warnings":[]},"whiteshirt":{"sprites":{"character/chibi/hair/back_hair.png":[472,117,1108,960],"character/chibi/base/head_base.png":[720,493,607,564],"character/chibi/hair/front_hair.png":[458,96,1167,855],"character/chibi/hair/side_hair_l.png":[444,544,364,406],"character/chibi/hair/side_hair_r.png":[1245,526,308,411],"character/chibi/ears/ear_l.png":[502,795,259,177],"character/chibi/ears/ear_r.png":[1287,795,259,177],"character/chibi/body/tail.png":[1165,1450,749,728],"character/chibi/poses/tail_wrap_tail.png":[590,1725,916,306],"character/chibi/poses/tail_wrap_hand.png":[1366,1834,149,172],"character/chibi/body/hand_l.png":[536,1835,158,195],"character/chibi/body/hand_r.png":[1346,1835,158,195],"character/chibi/base/neck.png":[954,995,140,147],"character/chibi/base/body.png":[867,1193,311,598],"character/chibi/mouth/mouth_neutral.png":[1003,976,42,12],"character/chibi/mouth/mouth_small.png":[1000,973,48,18],"character/chibi/mouth/mouth_open.png":[987,959,74,46],"character/chibi/mouth/mouth_surprised.png":[999,951,50,62],"character/chibi/mouth/mouth_smile.png":[986,974,77,16],"character/chibi/eyes/eye_white_l.png":[768,786,190,147],"character/chibi/eyes/iris_l.png":[795,781,136,149],"character/chibi/eyes/pupil_l.png":[843,830,40,49],"character/chibi/eyes/highlight_l.png":[858,807,27,27],"character/chibi/eyes/eyelid_upper_l.png":[744,765,228,58],"character/chibi/eyes/eyelid_lower_l.png":[798,915,130,18],"character/chibi/eyes/brow_l.png":[750,683,180,21],"character/chibi/eyes/eye_white_r.png":[1090,786,190,147],"character/chibi/eyes/iris_r.png":[1117,781,136,149],"character/chibi/eyes/pupil_r.png":[1165,830,40,49],"character/chibi/eyes/highlight_r.png":[1159,807,27,27],"character/chibi/eyes/eyelid_upper_r.png":[1066,765,228,58],"character/chibi/eyes/eyelid_lower_r.png":[1120,915,130,18],"character/chibi/eyes/brow_r.png":[1072,683,180,21],"costume/whiteshirt/arm_l.png":[548,1215,290,687],"costume/whiteshirt/arm_r.png":[1204,1208,284,694],"costume/whiteshirt/accessory.png":[1074,1306,149,205],"costume/whiteshirt/costume_base.png":[674,1674,700,1302],"costume/whiteshirt/costume_overlay.png":[757,1060,528,630],"costume/whiteshirt/lie_down.png":[126,2050,1763,874]},"version":1,"character":"jingyulang","id":"chibi/whiteshirt","outfit":"whiteshirt","outfitName":"白衬衫","body":"chibi","headUnits":3,"canvas":{"width":2048,"height":3072},"anchor":{"x":1024,"y":3072},"face":{"headCenter":[1024,576],"pivot":[1024,1054],"nose":[1024,925],"noseRadius":20,"cheekL":[841,951],"cheekR":[1207,951],"earL":[724,877],"earR":[1324,877],"mouth":[1024,982],"tailRoot":[1215,2025],"tailTip":[1692,1650],"armL":[781,1238],"armR":[1267,1238],"handL":[617,1860],"handR":[1431,1860],"eyeL":[863,851],"eyeBoxL":[768,786,190,147],"eyeR":[1185,851],"eyeBoxR":[1090,786,190,147]},"anchorsCalibrated":true,"layers":[{"id":"tail","src":"character/chibi/body/tail.png","attach":"body","motion":"tail","depth":0.15,"z":0,"body":"chibi"},{"id":"back_hair","src":"character/chibi/hair/back_hair.png","attach":"head","motion":"hair","depth":0.25,"z":1,"body":"chibi"},{"id":"body_base","src":"character/chibi/base/body.png","attach":"body","motion":"breathe","depth":0.25,"z":2,"body":"chibi"},{"id":"costume_base","src":"costume/whiteshirt/costume_base.png","attach":"body","motion":"breathe","depth":0.25,"z":3,"body":"chibi"},{"id":"neck","src":"character/chibi/base/neck.png","attach":"body","motion":"breathe","depth":0.25,"z":4,"body":"chibi"},{"id":"costume_overlay","src":"costume/whiteshirt/costume_overlay.png","attach":"body","motion":"breathe","depth":0.25,"z":5,"body":"chibi"},{"id":"ear_l","src":"character/chibi/ears/ear_l.png","attach":"head","motion":"ear_l","depth":0.35,"z":6,"body":"chibi"},{"id":"ear_r","src":"character/chibi/ears/ear_r.png","attach":"head","motion":"ear_r","depth":0.35,"z":7,"body":"chibi"},{"id":"head_base","src":"character/chibi/base/head_base.png","attach":"head","motion":"head","depth":0.75,"z":8,"body":"chibi"},{"id":"eye_white_l","src":"character/chibi/eyes/eye_white_l.png","attach":"head","motion":"eye_white_l","depth":0.75,"z":9,"body":"chibi"},{"id":"eye_white_r","src":"character/chibi/eyes/eye_white_r.png","attach":"head","motion":"eye_white_r","depth":0.75,"z":10,"body":"chibi"},{"id":"iris_l","src":"character/chibi/eyes/iris_l.png","attach":"head","motion":"iris_l","depth":0.78,"z":11,"body":"chibi"},{"id":"iris_r","src":"character/chibi/eyes/iris_r.png","attach":"head","motion":"iris_r","depth":0.78,"z":12,"body":"chibi"},{"id":"pupil_l","src":"character/chibi/eyes/pupil_l.png","attach":"head","motion":"pupil_l","depth":0.8,"z":13,"body":"chibi"},{"id":"pupil_r","src":"character/chibi/eyes/pupil_r.png","attach":"head","motion":"pupil_r","depth":0.8,"z":14,"body":"chibi"},{"id":"highlight_l","src":"character/chibi/eyes/highlight_l.png","attach":"head","motion":"highlight_l","depth":0.82,"z":15,"body":"chibi"},{"id":"highlight_r","src":"character/chibi/eyes/highlight_r.png","attach":"head","motion":"highlight_r","depth":0.82,"z":16,"body":"chibi"},{"id":"eyelid_upper_l","src":"character/chibi/eyes/eyelid_upper_l.png","attach":"head","motion":"eyelid_upper_l","depth":0.82,"z":17,"body":"chibi"},{"id":"eyelid_upper_r","src":"character/chibi/eyes/eyelid_upper_r.png","attach":"head","motion":"eyelid_upper_r","depth":0.82,"z":18,"body":"chibi"},{"id":"eyelid_lower_l","src":"character/chibi/eyes/eyelid_lower_l.png","attach":"head","motion":"eyelid_lower_l","depth":0.82,"z":19,"body":"chibi"},{"id":"eyelid_lower_r","src":"character/chibi/eyes/eyelid_lower_r.png","attach":"head","motion":"eyelid_lower_r","depth":0.82,"z":20,"body":"chibi"},{"id":"brow_l","src":"character/chibi/eyes/brow_l.png","attach":"head","motion":"brow_l","depth":0.82,"z":21,"body":"chibi"},{"id":"brow_r","src":"character/chibi/eyes/brow_r.png","attach":"head","motion":"brow_r","depth":0.82,"z":22,"body":"chibi"},{"id":"mouth","src":"character/chibi/mouth/mouth_neutral.png","attach":"head","motion":"mouth","depth":0.82,"z":23,"body":"chibi"},{"id":"front_hair","src":"character/chibi/hair/front_hair.png","attach":"head","motion":"hair","depth":0.85,"z":24,"body":"chibi"},{"id":"side_hair_l","src":"character/chibi/hair/side_hair_l.png","attach":"head","motion":"hair_l","depth":0.84,"z":25,"body":"chibi"},{"id":"side_hair_r","src":"character/chibi/hair/side_hair_r.png","attach":"head","motion":"hair_r","depth":0.84,"z":26,"body":"chibi"},{"id":"arm_l","src":"costume/whiteshirt/arm_l.png","attach":"body","motion":"arm_l","depth":0.25,"z":27,"body":"chibi"},{"id":"arm_r","src":"costume/whiteshirt/arm_r.png","attach":"body","motion":"arm_r","depth":0.25,"z":28,"body":"chibi"},{"id":"hand_l","src":"character/chibi/body/hand_l.png","attach":"body","motion":"hand_l","depth":0.25,"z":29,"body":"chibi"},{"id":"hand_r","src":"character/chibi/body/hand_r.png","attach":"body","motion":"hand_r","depth":0.25,"z":30,"body":"chibi"},{"id":"accessory","src":"costume/whiteshirt/accessory.png","attach":"body","motion":"breathe","depth":0.25,"z":31,"body":"chibi"}],"mouths":{"neutral":"character/chibi/mouth/mouth_neutral.png","small":"character/chibi/mouth/mouth_small.png","open":"character/chibi/mouth/mouth_open.png","surprised":"character/chibi/mouth/mouth_surprised.png","smile":"character/chibi/mouth/mouth_smile.png"},"poses":{"lie_down":{"id":"lie_down","label":"趴着","mode":"full","available":true,"src":"costume/whiteshirt/lie_down.png"},"tail_wrap":{"id":"tail_wrap","label":"尾巴绕前","mode":"overlay","available":true,"hide":["tail","hand_r"],"layers":[{"id":"tail_wrap_tail","src":"character/chibi/poses/tail_wrap_tail.png","attach":"body","motion":"tail_wrap","depth":0.45,"available":true},{"id":"tail_wrap_hand","src":"character/chibi/poses/tail_wrap_hand.png","attach":"body","motion":"tail_wrap_hand","depth":0.7,"available":true}]}},"poseSupport":{"lie_down":true,"tail_wrap":true},"states":["idle_breathe","blink","glance","surprised","shy","lie_down","tail_wrap","pet_head","pet_ear","pet_hand","pet_tail"],"eyeTracking":{"triggerRadius":290,"maxOffsetPx":10,"headRotationDeg":3.2,"pupilTravelRatio":0.3,"stiffness":120,"damping":18,"fps":30},"depthScale":{"nose":1,"cheek":0.75,"ear":0.35,"tail":0.15},"coreReady":true,"complete":true,"warnings":[]},"bartender":{"sprites":{"character/chibi/hair/back_hair.png":[472,117,1108,960],"character/chibi/base/head_base.png":[720,493,607,564],"character/chibi/hair/front_hair.png":[458,96,1167,855],"character/chibi/hair/side_hair_l.png":[444,544,364,406],"character/chibi/hair/side_hair_r.png":[1245,526,308,411],"character/chibi/ears/ear_l.png":[502,795,259,177],"character/chibi/ears/ear_r.png":[1287,795,259,177],"character/chibi/body/tail.png":[1165,1450,749,728],"character/chibi/poses/tail_wrap_tail.png":[590,1725,916,306],"character/chibi/poses/tail_wrap_hand.png":[1366,1834,149,172],"character/chibi/body/hand_l.png":[536,1835,158,195],"character/chibi/body/hand_r.png":[1346,1835,158,195],"character/chibi/base/neck.png":[954,995,140,147],"character/chibi/base/body.png":[867,1193,311,598],"character/chibi/mouth/mouth_neutral.png":[1003,976,42,12],"character/chibi/mouth/mouth_small.png":[1000,973,48,18],"character/chibi/mouth/mouth_open.png":[987,959,74,46],"character/chibi/mouth/mouth_surprised.png":[999,951,50,62],"character/chibi/mouth/mouth_smile.png":[986,974,77,16],"character/chibi/eyes/eye_white_l.png":[768,786,190,147],"character/chibi/eyes/iris_l.png":[795,781,136,149],"character/chibi/eyes/pupil_l.png":[843,830,40,49],"character/chibi/eyes/highlight_l.png":[858,807,27,27],"character/chibi/eyes/eyelid_upper_l.png":[744,765,228,58],"character/chibi/eyes/eyelid_lower_l.png":[798,915,130,18],"character/chibi/eyes/brow_l.png":[750,683,180,21],"character/chibi/eyes/eye_white_r.png":[1090,786,190,147],"character/chibi/eyes/iris_r.png":[1117,781,136,149],"character/chibi/eyes/pupil_r.png":[1165,830,40,49],"character/chibi/eyes/highlight_r.png":[1159,807,27,27],"character/chibi/eyes/eyelid_upper_r.png":[1066,765,228,58],"character/chibi/eyes/eyelid_lower_r.png":[1120,915,130,18],"character/chibi/eyes/brow_r.png":[1072,683,180,21],"costume/bartender/arm_l.png":[552,1162,275,734],"costume/bartender/arm_r.png":[1214,1155,273,734],"costume/bartender/accessory.png":[1099,1239,132,161],"costume/bartender/costume_base.png":[666,1674,708,1304],"costume/bartender/costume_overlay.png":[778,1060,486,630],"costume/bartender/lie_down.png":[126,2050,1785,878]},"version":1,"character":"jingyulang","id":"chibi/bartender","outfit":"bartender","outfitName":"调酒师","body":"chibi","headUnits":3,"canvas":{"width":2048,"height":3072},"anchor":{"x":1024,"y":3072},"face":{"headCenter":[1024,576],"pivot":[1024,1054],"nose":[1024,925],"noseRadius":20,"cheekL":[841,951],"cheekR":[1207,951],"earL":[724,877],"earR":[1324,877],"mouth":[1024,982],"tailRoot":[1215,2025],"tailTip":[1692,1650],"armL":[781,1238],"armR":[1267,1238],"handL":[617,1860],"handR":[1431,1860],"eyeL":[863,851],"eyeBoxL":[768,786,190,147],"eyeR":[1185,851],"eyeBoxR":[1090,786,190,147]},"anchorsCalibrated":true,"layers":[{"id":"tail","src":"character/chibi/body/tail.png","attach":"body","motion":"tail","depth":0.15,"z":0,"body":"chibi"},{"id":"back_hair","src":"character/chibi/hair/back_hair.png","attach":"head","motion":"hair","depth":0.25,"z":1,"body":"chibi"},{"id":"body_base","src":"character/chibi/base/body.png","attach":"body","motion":"breathe","depth":0.25,"z":2,"body":"chibi"},{"id":"costume_base","src":"costume/bartender/costume_base.png","attach":"body","motion":"breathe","depth":0.25,"z":3,"body":"chibi"},{"id":"neck","src":"character/chibi/base/neck.png","attach":"body","motion":"breathe","depth":0.25,"z":4,"body":"chibi"},{"id":"costume_overlay","src":"costume/bartender/costume_overlay.png","attach":"body","motion":"breathe","depth":0.25,"z":5,"body":"chibi"},{"id":"ear_l","src":"character/chibi/ears/ear_l.png","attach":"head","motion":"ear_l","depth":0.35,"z":6,"body":"chibi"},{"id":"ear_r","src":"character/chibi/ears/ear_r.png","attach":"head","motion":"ear_r","depth":0.35,"z":7,"body":"chibi"},{"id":"head_base","src":"character/chibi/base/head_base.png","attach":"head","motion":"head","depth":0.75,"z":8,"body":"chibi"},{"id":"eye_white_l","src":"character/chibi/eyes/eye_white_l.png","attach":"head","motion":"eye_white_l","depth":0.75,"z":9,"body":"chibi"},{"id":"eye_white_r","src":"character/chibi/eyes/eye_white_r.png","attach":"head","motion":"eye_white_r","depth":0.75,"z":10,"body":"chibi"},{"id":"iris_l","src":"character/chibi/eyes/iris_l.png","attach":"head","motion":"iris_l","depth":0.78,"z":11,"body":"chibi"},{"id":"iris_r","src":"character/chibi/eyes/iris_r.png","attach":"head","motion":"iris_r","depth":0.78,"z":12,"body":"chibi"},{"id":"pupil_l","src":"character/chibi/eyes/pupil_l.png","attach":"head","motion":"pupil_l","depth":0.8,"z":13,"body":"chibi"},{"id":"pupil_r","src":"character/chibi/eyes/pupil_r.png","attach":"head","motion":"pupil_r","depth":0.8,"z":14,"body":"chibi"},{"id":"highlight_l","src":"character/chibi/eyes/highlight_l.png","attach":"head","motion":"highlight_l","depth":0.82,"z":15,"body":"chibi"},{"id":"highlight_r","src":"character/chibi/eyes/highlight_r.png","attach":"head","motion":"highlight_r","depth":0.82,"z":16,"body":"chibi"},{"id":"eyelid_upper_l","src":"character/chibi/eyes/eyelid_upper_l.png","attach":"head","motion":"eyelid_upper_l","depth":0.82,"z":17,"body":"chibi"},{"id":"eyelid_upper_r","src":"character/chibi/eyes/eyelid_upper_r.png","attach":"head","motion":"eyelid_upper_r","depth":0.82,"z":18,"body":"chibi"},{"id":"eyelid_lower_l","src":"character/chibi/eyes/eyelid_lower_l.png","attach":"head","motion":"eyelid_lower_l","depth":0.82,"z":19,"body":"chibi"},{"id":"eyelid_lower_r","src":"character/chibi/eyes/eyelid_lower_r.png","attach":"head","motion":"eyelid_lower_r","depth":0.82,"z":20,"body":"chibi"},{"id":"brow_l","src":"character/chibi/eyes/brow_l.png","attach":"head","motion":"brow_l","depth":0.82,"z":21,"body":"chibi"},{"id":"brow_r","src":"character/chibi/eyes/brow_r.png","attach":"head","motion":"brow_r","depth":0.82,"z":22,"body":"chibi"},{"id":"mouth","src":"character/chibi/mouth/mouth_neutral.png","attach":"head","motion":"mouth","depth":0.82,"z":23,"body":"chibi"},{"id":"front_hair","src":"character/chibi/hair/front_hair.png","attach":"head","motion":"hair","depth":0.85,"z":24,"body":"chibi"},{"id":"side_hair_l","src":"character/chibi/hair/side_hair_l.png","attach":"head","motion":"hair_l","depth":0.84,"z":25,"body":"chibi"},{"id":"side_hair_r","src":"character/chibi/hair/side_hair_r.png","attach":"head","motion":"hair_r","depth":0.84,"z":26,"body":"chibi"},{"id":"arm_l","src":"costume/bartender/arm_l.png","attach":"body","motion":"arm_l","depth":0.25,"z":27,"body":"chibi"},{"id":"arm_r","src":"costume/bartender/arm_r.png","attach":"body","motion":"arm_r","depth":0.25,"z":28,"body":"chibi"},{"id":"hand_l","src":"character/chibi/body/hand_l.png","attach":"body","motion":"hand_l","depth":0.25,"z":29,"body":"chibi"},{"id":"hand_r","src":"character/chibi/body/hand_r.png","attach":"body","motion":"hand_r","depth":0.25,"z":30,"body":"chibi"},{"id":"accessory","src":"costume/bartender/accessory.png","attach":"body","motion":"breathe","depth":0.25,"z":31,"body":"chibi"}],"mouths":{"neutral":"character/chibi/mouth/mouth_neutral.png","small":"character/chibi/mouth/mouth_small.png","open":"character/chibi/mouth/mouth_open.png","surprised":"character/chibi/mouth/mouth_surprised.png","smile":"character/chibi/mouth/mouth_smile.png"},"poses":{"lie_down":{"id":"lie_down","label":"趴着","mode":"full","available":true,"src":"costume/bartender/lie_down.png"},"tail_wrap":{"id":"tail_wrap","label":"尾巴绕前","mode":"overlay","available":true,"hide":["tail","hand_r"],"layers":[{"id":"tail_wrap_tail","src":"character/chibi/poses/tail_wrap_tail.png","attach":"body","motion":"tail_wrap","depth":0.45,"available":true},{"id":"tail_wrap_hand","src":"character/chibi/poses/tail_wrap_hand.png","attach":"body","motion":"tail_wrap_hand","depth":0.7,"available":true}]}},"poseSupport":{"lie_down":true,"tail_wrap":true},"states":["idle_breathe","blink","glance","surprised","shy","lie_down","tail_wrap","pet_head","pet_ear","pet_hand","pet_tail"],"eyeTracking":{"triggerRadius":290,"maxOffsetPx":10,"headRotationDeg":3.2,"pupilTravelRatio":0.3,"stiffness":120,"damping":18,"fps":30},"depthScale":{"nose":1,"cheek":0.75,"ear":0.35,"tail":0.15},"coreReady":true,"complete":true,"warnings":[]},"shota":{"sprites":{"character/chibi/hair/back_hair.png":[472,117,1108,960],"character/chibi/base/head_base.png":[720,493,607,564],"character/chibi/hair/front_hair.png":[458,96,1167,855],"character/chibi/hair/side_hair_l.png":[444,544,364,406],"character/chibi/hair/side_hair_r.png":[1245,526,308,411],"character/chibi/ears/ear_l.png":[502,795,259,177],"character/chibi/ears/ear_r.png":[1287,795,259,177],"character/chibi/body/tail.png":[1165,1450,749,728],"character/chibi/poses/tail_wrap_tail.png":[590,1725,916,306],"character/chibi/poses/tail_wrap_hand.png":[1366,1834,149,172],"character/chibi/body/hand_l.png":[536,1835,158,195],"character/chibi/body/hand_r.png":[1346,1835,158,195],"character/chibi/base/neck.png":[954,995,140,147],"character/chibi/base/body.png":[867,1193,311,598],"character/chibi/mouth/mouth_neutral.png":[1003,976,42,12],"character/chibi/mouth/mouth_small.png":[1000,973,48,18],"character/chibi/mouth/mouth_open.png":[987,959,74,46],"character/chibi/mouth/mouth_surprised.png":[999,951,50,62],"character/chibi/mouth/mouth_smile.png":[986,974,77,16],"character/chibi/eyes/eye_white_l.png":[768,786,190,147],"character/chibi/eyes/iris_l.png":[795,781,136,149],"character/chibi/eyes/pupil_l.png":[843,830,40,49],"character/chibi/eyes/highlight_l.png":[858,807,27,27],"character/chibi/eyes/eyelid_upper_l.png":[744,765,228,58],"character/chibi/eyes/eyelid_lower_l.png":[798,915,130,18],"character/chibi/eyes/brow_l.png":[750,683,180,21],"character/chibi/eyes/eye_white_r.png":[1090,786,190,147],"character/chibi/eyes/iris_r.png":[1117,781,136,149],"character/chibi/eyes/pupil_r.png":[1165,830,40,49],"character/chibi/eyes/highlight_r.png":[1159,807,27,27],"character/chibi/eyes/eyelid_upper_r.png":[1066,765,228,58],"character/chibi/eyes/eyelid_lower_r.png":[1120,915,130,18],"character/chibi/eyes/brow_r.png":[1072,683,180,21],"costume/shota/arm_l.png":[554,1204,277,663],"costume/shota/arm_r.png":[1210,1206,250,681],"costume/shota/accessory.png":[1072,1261,147,177],"costume/shota/costume_base.png":[674,1672,687,1304],"costume/shota/costume_overlay.png":[761,1060,518,630],"costume/shota/lie_down.png":[126,2050,1786,871]},"version":1,"character":"jingyulang","id":"chibi/shota","outfit":"shota","outfitName":"蓝白校服","body":"chibi","headUnits":3,"canvas":{"width":2048,"height":3072},"anchor":{"x":1024,"y":3072},"face":{"headCenter":[1024,576],"pivot":[1024,1054],"nose":[1024,925],"noseRadius":20,"cheekL":[841,951],"cheekR":[1207,951],"earL":[724,877],"earR":[1324,877],"mouth":[1024,982],"tailRoot":[1215,2025],"tailTip":[1692,1650],"armL":[781,1238],"armR":[1267,1238],"handL":[617,1860],"handR":[1431,1860],"eyeL":[863,851],"eyeBoxL":[768,786,190,147],"eyeR":[1185,851],"eyeBoxR":[1090,786,190,147]},"anchorsCalibrated":true,"layers":[{"id":"tail","src":"character/chibi/body/tail.png","attach":"body","motion":"tail","depth":0.15,"z":0,"body":"chibi"},{"id":"back_hair","src":"character/chibi/hair/back_hair.png","attach":"head","motion":"hair","depth":0.25,"z":1,"body":"chibi"},{"id":"body_base","src":"character/chibi/base/body.png","attach":"body","motion":"breathe","depth":0.25,"z":2,"body":"chibi"},{"id":"costume_base","src":"costume/shota/costume_base.png","attach":"body","motion":"breathe","depth":0.25,"z":3,"body":"chibi"},{"id":"neck","src":"character/chibi/base/neck.png","attach":"body","motion":"breathe","depth":0.25,"z":4,"body":"chibi"},{"id":"costume_overlay","src":"costume/shota/costume_overlay.png","attach":"body","motion":"breathe","depth":0.25,"z":5,"body":"chibi"},{"id":"ear_l","src":"character/chibi/ears/ear_l.png","attach":"head","motion":"ear_l","depth":0.35,"z":6,"body":"chibi"},{"id":"ear_r","src":"character/chibi/ears/ear_r.png","attach":"head","motion":"ear_r","depth":0.35,"z":7,"body":"chibi"},{"id":"head_base","src":"character/chibi/base/head_base.png","attach":"head","motion":"head","depth":0.75,"z":8,"body":"chibi"},{"id":"eye_white_l","src":"character/chibi/eyes/eye_white_l.png","attach":"head","motion":"eye_white_l","depth":0.75,"z":9,"body":"chibi"},{"id":"eye_white_r","src":"character/chibi/eyes/eye_white_r.png","attach":"head","motion":"eye_white_r","depth":0.75,"z":10,"body":"chibi"},{"id":"iris_l","src":"character/chibi/eyes/iris_l.png","attach":"head","motion":"iris_l","depth":0.78,"z":11,"body":"chibi"},{"id":"iris_r","src":"character/chibi/eyes/iris_r.png","attach":"head","motion":"iris_r","depth":0.78,"z":12,"body":"chibi"},{"id":"pupil_l","src":"character/chibi/eyes/pupil_l.png","attach":"head","motion":"pupil_l","depth":0.8,"z":13,"body":"chibi"},{"id":"pupil_r","src":"character/chibi/eyes/pupil_r.png","attach":"head","motion":"pupil_r","depth":0.8,"z":14,"body":"chibi"},{"id":"highlight_l","src":"character/chibi/eyes/highlight_l.png","attach":"head","motion":"highlight_l","depth":0.82,"z":15,"body":"chibi"},{"id":"highlight_r","src":"character/chibi/eyes/highlight_r.png","attach":"head","motion":"highlight_r","depth":0.82,"z":16,"body":"chibi"},{"id":"eyelid_upper_l","src":"character/chibi/eyes/eyelid_upper_l.png","attach":"head","motion":"eyelid_upper_l","depth":0.82,"z":17,"body":"chibi"},{"id":"eyelid_upper_r","src":"character/chibi/eyes/eyelid_upper_r.png","attach":"head","motion":"eyelid_upper_r","depth":0.82,"z":18,"body":"chibi"},{"id":"eyelid_lower_l","src":"character/chibi/eyes/eyelid_lower_l.png","attach":"head","motion":"eyelid_lower_l","depth":0.82,"z":19,"body":"chibi"},{"id":"eyelid_lower_r","src":"character/chibi/eyes/eyelid_lower_r.png","attach":"head","motion":"eyelid_lower_r","depth":0.82,"z":20,"body":"chibi"},{"id":"brow_l","src":"character/chibi/eyes/brow_l.png","attach":"head","motion":"brow_l","depth":0.82,"z":21,"body":"chibi"},{"id":"brow_r","src":"character/chibi/eyes/brow_r.png","attach":"head","motion":"brow_r","depth":0.82,"z":22,"body":"chibi"},{"id":"mouth","src":"character/chibi/mouth/mouth_neutral.png","attach":"head","motion":"mouth","depth":0.82,"z":23,"body":"chibi"},{"id":"front_hair","src":"character/chibi/hair/front_hair.png","attach":"head","motion":"hair","depth":0.85,"z":24,"body":"chibi"},{"id":"side_hair_l","src":"character/chibi/hair/side_hair_l.png","attach":"head","motion":"hair_l","depth":0.84,"z":25,"body":"chibi"},{"id":"side_hair_r","src":"character/chibi/hair/side_hair_r.png","attach":"head","motion":"hair_r","depth":0.84,"z":26,"body":"chibi"},{"id":"arm_l","src":"costume/shota/arm_l.png","attach":"body","motion":"arm_l","depth":0.25,"z":27,"body":"chibi"},{"id":"arm_r","src":"costume/shota/arm_r.png","attach":"body","motion":"arm_r","depth":0.25,"z":28,"body":"chibi"},{"id":"hand_l","src":"character/chibi/body/hand_l.png","attach":"body","motion":"hand_l","depth":0.25,"z":29,"body":"chibi"},{"id":"hand_r","src":"character/chibi/body/hand_r.png","attach":"body","motion":"hand_r","depth":0.25,"z":30,"body":"chibi"},{"id":"accessory","src":"costume/shota/accessory.png","attach":"body","motion":"breathe","depth":0.25,"z":31,"body":"chibi"}],"mouths":{"neutral":"character/chibi/mouth/mouth_neutral.png","small":"character/chibi/mouth/mouth_small.png","open":"character/chibi/mouth/mouth_open.png","surprised":"character/chibi/mouth/mouth_surprised.png","smile":"character/chibi/mouth/mouth_smile.png"},"poses":{"lie_down":{"id":"lie_down","label":"趴着","mode":"full","available":true,"src":"costume/shota/lie_down.png"},"tail_wrap":{"id":"tail_wrap","label":"尾巴绕前","mode":"overlay","available":true,"hide":["tail","hand_r"],"layers":[{"id":"tail_wrap_tail","src":"character/chibi/poses/tail_wrap_tail.png","attach":"body","motion":"tail_wrap","depth":0.45,"available":true},{"id":"tail_wrap_hand","src":"character/chibi/poses/tail_wrap_hand.png","attach":"body","motion":"tail_wrap_hand","depth":0.7,"available":true}]}},"poseSupport":{"lie_down":true,"tail_wrap":true},"states":["idle_breathe","blink","glance","surprised","shy","lie_down","tail_wrap","pet_head","pet_ear","pet_hand","pet_tail"],"eyeTracking":{"triggerRadius":290,"maxOffsetPx":10,"headRotationDeg":3.2,"pupilTravelRatio":0.3,"stiffness":120,"damping":18,"fps":30},"depthScale":{"nose":1,"cheek":0.75,"ear":0.35,"tail":0.15},"coreReady":true,"complete":true,"warnings":[]},"maleservant":{"sprites":{"character/chibi/hair/back_hair.png":[472,117,1108,960],"character/chibi/base/head_base.png":[720,493,607,564],"character/chibi/hair/front_hair.png":[458,96,1167,855],"character/chibi/hair/side_hair_l.png":[444,544,364,406],"character/chibi/hair/side_hair_r.png":[1245,526,308,411],"character/chibi/ears/ear_l.png":[502,795,259,177],"character/chibi/ears/ear_r.png":[1287,795,259,177],"character/chibi/body/tail.png":[1165,1450,749,728],"character/chibi/poses/tail_wrap_tail.png":[590,1725,916,306],"character/chibi/poses/tail_wrap_hand.png":[1366,1834,149,172],"character/chibi/body/hand_l.png":[536,1835,158,195],"character/chibi/body/hand_r.png":[1346,1835,158,195],"character/chibi/base/neck.png":[954,995,140,147],"character/chibi/base/body.png":[867,1193,311,598],"character/chibi/mouth/mouth_neutral.png":[1003,976,42,12],"character/chibi/mouth/mouth_small.png":[1000,973,48,18],"character/chibi/mouth/mouth_open.png":[987,959,74,46],"character/chibi/mouth/mouth_surprised.png":[999,951,50,62],"character/chibi/mouth/mouth_smile.png":[986,974,77,16],"character/chibi/eyes/eye_white_l.png":[768,786,190,147],"character/chibi/eyes/iris_l.png":[795,781,136,149],"character/chibi/eyes/pupil_l.png":[843,830,40,49],"character/chibi/eyes/highlight_l.png":[858,807,27,27],"character/chibi/eyes/eyelid_upper_l.png":[744,765,228,58],"character/chibi/eyes/eyelid_lower_l.png":[798,915,130,18],"character/chibi/eyes/brow_l.png":[750,683,180,21],"character/chibi/eyes/eye_white_r.png":[1090,786,190,147],"character/chibi/eyes/iris_r.png":[1117,781,136,149],"character/chibi/eyes/pupil_r.png":[1165,830,40,49],"character/chibi/eyes/highlight_r.png":[1159,807,27,27],"character/chibi/eyes/eyelid_upper_r.png":[1066,765,228,58],"character/chibi/eyes/eyelid_lower_r.png":[1120,915,130,18],"character/chibi/eyes/brow_r.png":[1072,683,180,21],"costume/maleservant/arm_l.png":[517,1180,310,895],"costume/maleservant/arm_r.png":[1214,1178,275,897],"costume/maleservant/accessory.png":[691,159,685,308],"costume/maleservant/costume_base.png":[649,1673,718,1303],"costume/maleservant/costume_overlay.png":[757,1060,530,630],"costume/maleservant/lie_down.png":[126,2050,1786,882]},"version":1,"character":"jingyulang","id":"chibi/maleservant","outfit":"maleservant","outfitName":"小男仆","body":"chibi","headUnits":3,"canvas":{"width":2048,"height":3072},"anchor":{"x":1024,"y":3072},"face":{"headCenter":[1024,576],"pivot":[1024,1054],"nose":[1024,925],"noseRadius":20,"cheekL":[841,951],"cheekR":[1207,951],"earL":[724,877],"earR":[1324,877],"mouth":[1024,982],"tailRoot":[1215,2025],"tailTip":[1692,1650],"armL":[781,1238],"armR":[1267,1238],"handL":[617,1860],"handR":[1431,1860],"eyeL":[863,851],"eyeBoxL":[768,786,190,147],"eyeR":[1185,851],"eyeBoxR":[1090,786,190,147]},"anchorsCalibrated":true,"layers":[{"id":"tail","src":"character/chibi/body/tail.png","attach":"body","motion":"tail","depth":0.15,"z":0,"body":"chibi"},{"id":"back_hair","src":"character/chibi/hair/back_hair.png","attach":"head","motion":"hair","depth":0.25,"z":1,"body":"chibi"},{"id":"body_base","src":"character/chibi/base/body.png","attach":"body","motion":"breathe","depth":0.25,"z":2,"body":"chibi"},{"id":"costume_base","src":"costume/maleservant/costume_base.png","attach":"body","motion":"breathe","depth":0.25,"z":3,"body":"chibi"},{"id":"neck","src":"character/chibi/base/neck.png","attach":"body","motion":"breathe","depth":0.25,"z":4,"body":"chibi"},{"id":"costume_overlay","src":"costume/maleservant/costume_overlay.png","attach":"body","motion":"breathe","depth":0.25,"z":5,"body":"chibi"},{"id":"ear_l","src":"character/chibi/ears/ear_l.png","attach":"head","motion":"ear_l","depth":0.35,"z":6,"body":"chibi"},{"id":"ear_r","src":"character/chibi/ears/ear_r.png","attach":"head","motion":"ear_r","depth":0.35,"z":7,"body":"chibi"},{"id":"head_base","src":"character/chibi/base/head_base.png","attach":"head","motion":"head","depth":0.75,"z":8,"body":"chibi"},{"id":"eye_white_l","src":"character/chibi/eyes/eye_white_l.png","attach":"head","motion":"eye_white_l","depth":0.75,"z":9,"body":"chibi"},{"id":"eye_white_r","src":"character/chibi/eyes/eye_white_r.png","attach":"head","motion":"eye_white_r","depth":0.75,"z":10,"body":"chibi"},{"id":"iris_l","src":"character/chibi/eyes/iris_l.png","attach":"head","motion":"iris_l","depth":0.78,"z":11,"body":"chibi"},{"id":"iris_r","src":"character/chibi/eyes/iris_r.png","attach":"head","motion":"iris_r","depth":0.78,"z":12,"body":"chibi"},{"id":"pupil_l","src":"character/chibi/eyes/pupil_l.png","attach":"head","motion":"pupil_l","depth":0.8,"z":13,"body":"chibi"},{"id":"pupil_r","src":"character/chibi/eyes/pupil_r.png","attach":"head","motion":"pupil_r","depth":0.8,"z":14,"body":"chibi"},{"id":"highlight_l","src":"character/chibi/eyes/highlight_l.png","attach":"head","motion":"highlight_l","depth":0.82,"z":15,"body":"chibi"},{"id":"highlight_r","src":"character/chibi/eyes/highlight_r.png","attach":"head","motion":"highlight_r","depth":0.82,"z":16,"body":"chibi"},{"id":"eyelid_upper_l","src":"character/chibi/eyes/eyelid_upper_l.png","attach":"head","motion":"eyelid_upper_l","depth":0.82,"z":17,"body":"chibi"},{"id":"eyelid_upper_r","src":"character/chibi/eyes/eyelid_upper_r.png","attach":"head","motion":"eyelid_upper_r","depth":0.82,"z":18,"body":"chibi"},{"id":"eyelid_lower_l","src":"character/chibi/eyes/eyelid_lower_l.png","attach":"head","motion":"eyelid_lower_l","depth":0.82,"z":19,"body":"chibi"},{"id":"eyelid_lower_r","src":"character/chibi/eyes/eyelid_lower_r.png","attach":"head","motion":"eyelid_lower_r","depth":0.82,"z":20,"body":"chibi"},{"id":"brow_l","src":"character/chibi/eyes/brow_l.png","attach":"head","motion":"brow_l","depth":0.82,"z":21,"body":"chibi"},{"id":"brow_r","src":"character/chibi/eyes/brow_r.png","attach":"head","motion":"brow_r","depth":0.82,"z":22,"body":"chibi"},{"id":"mouth","src":"character/chibi/mouth/mouth_neutral.png","attach":"head","motion":"mouth","depth":0.82,"z":23,"body":"chibi"},{"id":"front_hair","src":"character/chibi/hair/front_hair.png","attach":"head","motion":"hair","depth":0.85,"z":24,"body":"chibi"},{"id":"side_hair_l","src":"character/chibi/hair/side_hair_l.png","attach":"head","motion":"hair_l","depth":0.84,"z":25,"body":"chibi"},{"id":"side_hair_r","src":"character/chibi/hair/side_hair_r.png","attach":"head","motion":"hair_r","depth":0.84,"z":26,"body":"chibi"},{"id":"arm_l","src":"costume/maleservant/arm_l.png","attach":"body","motion":"arm_l","depth":0.25,"z":27,"body":"chibi"},{"id":"arm_r","src":"costume/maleservant/arm_r.png","attach":"body","motion":"arm_r","depth":0.25,"z":28,"body":"chibi"},{"id":"hand_l","src":"character/chibi/body/hand_l.png","attach":"body","motion":"hand_l","depth":0.25,"z":29,"body":"chibi"},{"id":"hand_r","src":"character/chibi/body/hand_r.png","attach":"body","motion":"hand_r","depth":0.25,"z":30,"body":"chibi"},{"id":"accessory","src":"costume/maleservant/accessory.png","attach":"head","motion":"breathe","depth":0.84,"z":31,"body":"chibi"}],"mouths":{"neutral":"character/chibi/mouth/mouth_neutral.png","small":"character/chibi/mouth/mouth_small.png","open":"character/chibi/mouth/mouth_open.png","surprised":"character/chibi/mouth/mouth_surprised.png","smile":"character/chibi/mouth/mouth_smile.png"},"poses":{"lie_down":{"id":"lie_down","label":"趴着","mode":"full","available":true,"src":"costume/maleservant/lie_down.png"},"tail_wrap":{"id":"tail_wrap","label":"尾巴绕前","mode":"overlay","available":true,"hide":["tail","hand_r"],"layers":[{"id":"tail_wrap_tail","src":"character/chibi/poses/tail_wrap_tail.png","attach":"body","motion":"tail_wrap","depth":0.45,"available":true},{"id":"tail_wrap_hand","src":"character/chibi/poses/tail_wrap_hand.png","attach":"body","motion":"tail_wrap_hand","depth":0.7,"available":true}]}},"poseSupport":{"lie_down":true,"tail_wrap":true},"states":["idle_breathe","blink","glance","surprised","shy","lie_down","tail_wrap","pet_head","pet_ear","pet_hand","pet_tail"],"eyeTracking":{"triggerRadius":290,"maxOffsetPx":10,"headRotationDeg":3.2,"pupilTravelRatio":0.3,"stiffness":120,"damping":18,"fps":30},"depthScale":{"nose":1,"cheek":0.75,"ear":0.35,"tail":0.15},"coreReady":true,"complete":true,"warnings":[]}}
+const $=s=>document.querySelector(s), base='./dsh-jingyulang/assets/'
+const avatar=new AvatarRenderer()
+const provider=outfit=>({ok:true,rig:rigs[outfit],assetBase:base})
+const hide=new Set()
+function button(parent,id,label,fn){
+ const b=document.createElement('button')
+ b.dataset.id=id
+ b.textContent=label
+ b.onclick=fn
+ $(parent).append(b)
+ return b
+}
+function controls(){
+ const c=avatar.outfit,rig=rigs[c]
+ $('#hint').textContent=rig.outfitName+' · 三头身 Q 版'
+ $('#count').textContent=rig.layers.length+' 层'
+ $('#layers').replaceChildren()
+ for(const {id} of [...rig.layers].reverse()){
+   const label=document.createElement('label')
+   const input=document.createElement('input')
+   input.type='checkbox'
+   input.checked=!hide.has(id)
+   input.onchange=()=>{if(input.checked)hide.delete(id);else hide.add(id)}
+   label.append(input,id)
+   $('#layers').append(label)
+ }
+ for(const btn of $('#outfits').children)btn.setAttribute('aria-pressed',String(btn.dataset.id===c))
+ $('#png').href=base+'costume/'+c+'/preview.png'
+ $('#psd').href='./assets/jingyulang/psd/'+c+'.psd'
+}
+for(const [id,rig] of Object.entries(rigs)){
+ const b=button('#outfits',id,'',async()=>{
+   if(avatar.outfit===id)return
+   $('#hint').textContent='正在换装…'
+   if(await avatar.setOutfit(id))controls()
+   else if(avatar.outfit===id)$('#hint').textContent='读取图片失败'
+ })
+ const im=new Image(), label=document.createElement('div'), info=document.createElement('span')
+ im.src=base+'build/previews/'+id+'.png'
+ label.textContent=rig.outfitName
+ info.textContent='三头身 Q 版'
+ label.append(info);b.append(im,label)
+}
+for(const [id,title] of Object.entries({idle:'待机',surprised:'吃惊',shy:'害羞',lie_down:'趴着',tail_wrap:'抱尾巴',pet_head:'摸头',pet_ear:'碰耳鳍',pet_hand:'击掌',pet_tail:'摸尾巴'}))button('#motion',id,title,()=>avatar.play(id))
+const talk=button('#motion','talk','说话',()=>{avatar.setSpeaking(!avatar.speaking);talk.setAttribute('aria-pressed',String(avatar.speaking))})
+button('#motion','blink','眨眼',()=>{avatar.play('idle');avatar.renderAt(1.11)})
+button('#motion','look','看右边',()=>{const p=avatar._headCenterCss();avatar.setPointer(p.x+50,p.y)})
+$('#reset').onclick=()=>{hide.clear();controls()}
+Array.from($('#bg').children).forEach((b,i)=>b.onclick=()=>$('section').className=['','dark','grid'][i])
+avatar.init($('#stage'),{rigProvider:provider,outfit:'prince',frameExport:true})
+avatar.hiddenLayers=hide
+avatar.attachPointerEvents()
+avatar.ready.then(ok=>{if(ok)controls()})
+</script></html>

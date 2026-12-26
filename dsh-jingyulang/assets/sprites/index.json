@@ -1,0 +1,416 @@
+{
+ "character/chibi/hair/back_hair.png": [
+  472,
+  117,
+  1108,
+  960
+ ],
+ "character/chibi/base/head_base.png": [
+  720,
+  493,
+  607,
+  564
+ ],
+ "character/chibi/hair/front_hair.png": [
+  458,
+  96,
+  1167,
+  855
+ ],
+ "character/chibi/hair/side_hair_l.png": [
+  444,
+  544,
+  364,
+  406
+ ],
+ "character/chibi/hair/side_hair_r.png": [
+  1245,
+  526,
+  308,
+  411
+ ],
+ "character/chibi/ears/ear_l.png": [
+  502,
+  795,
+  259,
+  177
+ ],
+ "character/chibi/ears/ear_r.png": [
+  1287,
+  795,
+  259,
+  177
+ ],
+ "character/chibi/body/tail.png": [
+  1165,
+  1450,
+  749,
+  728
+ ],
+ "character/chibi/poses/tail_wrap_tail.png": [
+  590,
+  1725,
+  916,
+  306
+ ],
+ "character/chibi/poses/tail_wrap_hand.png": [
+  1366,
+  1834,
+  149,
+  172
+ ],
+ "character/chibi/body/hand_l.png": [
+  536,
+  1835,
+  158,
+  195
+ ],
+ "character/chibi/body/hand_r.png": [
+  1346,
+  1835,
+  158,
+  195
+ ],
+ "character/chibi/base/neck.png": [
+  954,
+  995,
+  140,
+  147
+ ],
+ "character/chibi/base/body.png": [
+  867,
+  1193,
+  311,
+  598
+ ],
+ "character/chibi/mouth/mouth_neutral.png": [
+  1003,
+  976,
+  42,
+  12
+ ],
+ "character/chibi/mouth/mouth_small.png": [
+  1000,
+  973,
+  48,
+  18
+ ],
+ "character/chibi/mouth/mouth_open.png": [
+  987,
+  959,
+  74,
+  46
+ ],
+ "character/chibi/mouth/mouth_surprised.png": [
+  999,
+  951,
+  50,
+  62
+ ],
+ "character/chibi/mouth/mouth_smile.png": [
+  986,
+  974,
+  77,
+  16
+ ],
+ "character/chibi/eyes/eye_white_l.png": [
+  768,
+  786,
+  190,
+  147
+ ],
+ "character/chibi/eyes/iris_l.png": [
+  795,
+  781,
+  136,
+  149
+ ],
+ "character/chibi/eyes/pupil_l.png": [
+  843,
+  830,
+  40,
+  49
+ ],
+ "character/chibi/eyes/highlight_l.png": [
+  858,
+  807,
+  27,
+  27
+ ],
+ "character/chibi/eyes/eyelid_upper_l.png": [
+  744,
+  765,
+  228,
+  58
+ ],
+ "character/chibi/eyes/eyelid_lower_l.png": [
+  798,
+  915,
+  130,
+  18
+ ],
+ "character/chibi/eyes/brow_l.png": [
+  750,
+  683,
+  180,
+  21
+ ],
+ "character/chibi/eyes/eye_white_r.png": [
+  1090,
+  786,
+  190,
+  147
+ ],
+ "character/chibi/eyes/iris_r.png": [
+  1117,
+  781,
+  136,
+  149
+ ],
+ "character/chibi/eyes/pupil_r.png": [
+  1165,
+  830,
+  40,
+  49
+ ],
+ "character/chibi/eyes/highlight_r.png": [
+  1159,
+  807,
+  27,
+  27
+ ],
+ "character/chibi/eyes/eyelid_upper_r.png": [
+  1066,
+  765,
+  228,
+  58
+ ],
+ "character/chibi/eyes/eyelid_lower_r.png": [
+  1120,
+  915,
+  130,
+  18
+ ],
+ "character/chibi/eyes/brow_r.png": [
+  1072,
+  683,
+  180,
+  21
+ ],
+ "costume/prince/arm_l.png": [
+  529,
+  1182,
+  333,
+  720
+ ],
+ "costume/prince/arm_r.png": [
+  1179,
+  1182,
+  315,
+  720
+ ],
+ "costume/prince/accessory.png": [
+  858,
+  1160,
+  337,
+  278
+ ],
+ "costume/prince/costume_base.png": [
+  678,
+  1674,
+  667,
+  1304
+ ],
+ "costume/prince/costume_overlay.png": [
+  730,
+  1060,
+  582,
+  630
+ ],
+ "costume/prince/lie_down.png": [
+  126,
+  2050,
+  1756,
+  875
+ ],
+ "costume/suit/arm_l.png": [
+  542,
+  1189,
+  269,
+  711
+ ],
+ "costume/suit/arm_r.png": [
+  1231,
+  1186,
+  259,
+  714
+ ],
+ "costume/suit/accessory.png": [
+  700,
+  204,
+  826,
+  824
+ ],
+ "costume/suit/costume_base.png": [
+  674,
+  1673,
+  706,
+  1303
+ ],
+ "costume/suit/costume_overlay.png": [
+  767,
+  1060,
+  507,
+  630
+ ],
+ "costume/suit/lie_down.png": [
+  126,
+  2050,
+  1759,
+  878
+ ],
+ "costume/whiteshirt/arm_l.png": [
+  548,
+  1215,
+  290,
+  687
+ ],
+ "costume/whiteshirt/arm_r.png": [
+  1204,
+  1208,
+  284,
+  694
+ ],
+ "costume/whiteshirt/accessory.png": [
+  1074,
+  1306,
+  149,
+  205
+ ],
+ "costume/whiteshirt/costume_base.png": [
+  674,
+  1674,
+  700,
+  1302
+ ],
+ "costume/whiteshirt/costume_overlay.png": [
+  757,
+  1060,
+  528,
+  630
+ ],
+ "costume/whiteshirt/lie_down.png": [
+  126,
+  2050,
+  1763,
+  874
+ ],
+ "costume/bartender/arm_l.png": [
+  552,
+  1162,
+  275,
+  734
+ ],
+ "costume/bartender/arm_r.png": [
+  1214,
+  1155,
+  273,
+  734
+ ],
+ "costume/bartender/accessory.png": [
+  1099,
+  1239,
+  132,
+  161
+ ],
+ "costume/bartender/costume_base.png": [
+  666,
+  1674,
+  708,
+  1304
+ ],
+ "costume/bartender/costume_overlay.png": [
+  778,
+  1060,
+  486,
+  630
+ ],
+ "costume/bartender/lie_down.png": [
+  126,
+  2050,
+  1785,
+  878
+ ],
+ "costume/shota/arm_l.png": [
+  554,
+  1204,
+  277,
+  663
+ ],
+ "costume/shota/arm_r.png": [
+  1210,
+  1206,
+  250,
+  681
+ ],
+ "costume/shota/accessory.png": [
+  1072,
+  1261,
+  147,
+  177
+ ],
+ "costume/shota/costume_base.png": [
+  674,
+  1672,
+  687,
+  1304
+ ],
+ "costume/shota/costume_overlay.png": [
+  761,
+  1060,
+  518,
+  630
+ ],
+ "costume/shota/lie_down.png": [
+  126,
+  2050,
+  1786,
+  871
+ ],
+ "costume/maleservant/arm_l.png": [
+  517,
+  1180,
+  310,
+  895
+ ],
+ "costume/maleservant/arm_r.png": [
+  1214,
+  1178,
+  275,
+  897
+ ],
+ "costume/maleservant/accessory.png": [
+  691,
+  159,
+  685,
+  308
+ ],
+ "costume/maleservant/costume_base.png": [
+  649,
+  1673,
+  718,
+  1303
+ ],
+ "costume/maleservant/costume_overlay.png": [
+  757,
+  1060,
+  530,
+  630
+ ],
+ "costume/maleservant/lie_down.png": [
+  126,
+  2050,
+  1786,
+  882
+ ]
+}

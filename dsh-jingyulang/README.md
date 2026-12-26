@@ -1,0 +1,22 @@
+# 鲸鱼郎
+
+三头身 Q 版鲸鱼郎桌宠的 DSH 插件。现有代码包含独立窗口、聊天与记忆、六套服装清单和正面分层渲染器。六套服装已配齐分层 PNG。双击工作区根目录的 [鲸鱼郎预览.html](../鲸鱼郎预览.html) 可离线换装、检查眼动和动作。
+
+## 本地检查与预览
+
+在本目录使用 Node.js 20 以上版本运行：
+
+```text
+node --test tests/*.test.mjs
+node tools/selftest.mjs
+node tools/assets-run.mjs validate --allow-incomplete
+node tools/preview.mjs
+```
+
+预览程序会打印本地桌宠和聊天页面地址，使用临时数据，不连接真实 DSH 账户或真实模型；按 Ctrl+C 停止。素材检查还需要安装了 Pillow 的 Python，可用 `JINGYULANG_PYTHON` 指定解释器。
+
+## 素材
+
+素材清单、PSD 和重建方法见 [美术文件说明](../assets/jingyulang/README.md)。独立运行 `node tools/assets-run.mjs validate` 可检查素材完整性。
+
+安装及验证范围见 `INSTALL.md`。已用 DSH 0.3.0-rc.5 隔离配置验证角色房间和聊天抽屉，消息测试使用本地模拟回复。

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>鲸鱼郎</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/dsh-jingyulang/static/ui/pet.css?v=0.1.0">
+</head>
+<body class="pet-body">
+  <div id="petRoot" class="pet-root">
+    <div class="pet-column" id="petColumn">
+      <div class="grip" id="grip" title="按住拖动鲸鱼郎；快速轻点互动区可以摸他">
+        <span class="grip-brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2.6 15.7c1.9-4.8 5.8-7.4 10.7-7.2 3.2.2 5.8 1.8 7.6 4.2 1.7-.2 3-1 3.9-2.4.4 2.3.2 4.3-.7 6 .9.5 1.8 1.2 2.6 2.1-2.4-.6-4.6-.6-6.8.3-2.7 2.6-6.3 4-10.5 3.5-4.3-.6-7-3.3-6.8-6.5Z" fill="currentColor"/><circle cx="9.5" cy="12.1" r="1.1" fill="#102443"/></svg><span>鲸鱼郎</span></span>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="glow" aria-hidden="true"></div>
+        <div id="avatar" class="avatar"></div>
+        <div class="hit-layer" id="hitLayer" hidden>
+          <button type="button" class="hit hit-head" data-zone="head" title="摸摸头" aria-label="摸摸头"></button>
+          <button type="button" class="hit hit-ear-l" data-zone="ear-l" title="碰左耳鳍" aria-label="碰左耳鳍"></button>
+          <button type="button" class="hit hit-ear-r" data-zone="ear-r" title="碰右耳鳍" aria-label="碰右耳鳍"></button>
+          <button type="button" class="hit hit-cheek" data-zone="cheek" title="戳脸颊" aria-label="戳脸颊"></button>
+          <button type="button" class="hit hit-back" data-zone="back" title="拍拍背" aria-label="拍拍背"></button>
+          <button type="button" class="hit hit-hand-l" data-zone="hand-l" title="左手击掌" aria-label="左手击掌"></button>
+          <button type="button" class="hit hit-hand-r" data-zone="hand-r" title="右手击掌" aria-label="右手击掌"></button>
+          <button type="button" class="hit hit-tail" data-zone="tail" title="摸鲸鱼尾巴" aria-label="摸鲸鱼尾巴"></button>
+        </div>
+        <div class="bubble" id="bubble" role="status" aria-live="polite" hidden></div>
+        <div class="particles" id="particles" aria-hidden="true"></div>
+        <div class="resting-badge" id="restingBadge" hidden><span></span>休息中</div>
+      </div>
+
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="鲸鱼郎操作">
+        <button class="tool tool-main" type="button" data-act="chat" title="和鲸鱼郎说话" aria-label="打开聊天">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10h-8.4l-4.2 3.4v-3.4H4.5Z"/><path d="M8 9.5h8M8 12.4h5"/></svg>
+        </button>
+        <button class="tool" type="button" data-act="outfit" title="换装" aria-label="换装" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.3 4.5 7l1.8 3.3 2-1v9.4h11.4V9.3l2 1L23 7l-4.5-2.7-1.3 1a3.8 3.8 0 0 1-5.9 0Z" transform="translate(-1.7 0)"/></svg>
+        </button>
+        <button class="tool" type="button" data-act="rest" id="restButton" title="让他休息 / 唤醒" aria-label="休息或唤醒">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 14.6A7.8 7.8 0 0 1 9.4 4.7 7.8 7.8 0 1 0 19.3 14.6Z"/></svg>
+        </button>
+        <button class="tool tool-close" type="button" data-act="close" title="收起桌宠" aria-label="收起桌宠">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
+
+      <div class="outfit-menu" id="outfitMenu" role="menu" aria-label="选择服装" hidden></div>
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <aside class="chat-dock" id="chatDock" aria-label="与鲸鱼郎聊天" hidden>
+      <iframe id="chatFrame" title="和鲸鱼郎说话" src="about:blank"></iframe>
+    </aside>
+
+    <div class="context-menu" id="contextMenu" role="menu" hidden>
+      <button type="button" data-menu="chat">打开聊天</button>
+      <button type="button" data-menu="outfit">换装</button>
+      <button type="button" data-menu="rest" id="menuRest">让他休息</button>
+      <button type="button" data-menu="close" class="danger">收起桌宠</button>
+    </div>
+  </div>
+  <noscript><div class="pet-noscript">需要启用 JavaScript 才能打开鲸鱼郎桌宠。</div></noscript>
+  <script type="module" src="/dsh-jingyulang/static/ui/pet.js?v=0.1.0"></script>
+</body>
+</html>

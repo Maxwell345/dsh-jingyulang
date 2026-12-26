@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鲸鱼郎 · 更衣室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192c4a;background:#e8eff6;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:1fr minmax(335px,390px);max-width:1290px;margin:auto;min-height:100dvh}
+aside{padding:32px;background:#fbfcff;max-height:100dvh;overflow:auto}section{position:relative;min-height:545px;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 43%,#fbfdff,#d6e6f7)}
+section.dark{background:#14223c}section.grid{background:repeating-conic-gradient(#fff 0 25%,#ddd 25% 50%) 0/26px 26px}
+#stage{position:absolute;width:min(100%,63vh);height:95%;bottom:1%;pointer-events:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}#stage .jl-avatar-fallback{padding:24px}
+h1{font-size:29px;letter-spacing:3px;margin:0}small{font:12px/1.6 sans-serif;letter-spacing:3px;color:#5980a7}
+p{color:#546e8d;font-size:14px;margin:5px 0 12px}h2{font-size:15px;margin:20px 0 9px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}button,a{font:inherit;font-size:14px;border-radius:9px;cursor:pointer;padding:8px 4px;color:inherit;text-align:center;text-decoration:none;border:1px solid #d2dce9;background:#fff}a{display:block;margin-top:10px}
+button:hover,a:hover{background:#e4f0ff}button[aria-pressed=true]{background:#214578;color:#fff;border-color:#214578}
+#outfits{grid-template-columns:1fr 1fr}#outfits button{display:flex;align-items:center;padding:3px;line-height:1.3;text-align:left}
+#outfits img{width:50px;height:68px;object-fit:contain;margin-right:4px}#outfits span{font-size:11px;display:block;opacity:.74;margin-top:4px}
+details{margin-top:19px;border-top:1px solid #d9e3ef;padding-top:12px}summary{cursor:pointer}label{display:block;font:14px/1.8 monospace}
+#layers{margin:10px 0}#hint{margin-top:14px;min-height:20px}#bg{position:absolute;top:15px;left:15px;z-index:1}
+#bg button{padding:6px 12px}
+@media(max-width:750px){main{display:block}section{height:65vh}aside{padding:24px;max-height:none}#stage{width:min(100%,43vh)}}
+</style>
+<main>
+<section><div id="stage"></div><div id="bg"><button>浅蓝</button> <button>深色</button> <button>透明格</button></div></section>
+<aside><small>JINGYULANG</small><h1>鲸鱼郎</h1><p>把鼠标移到他眼前，看看他在看哪里。</p>
+<h2>换装</h2><nav id="outfits"></nav>
+<h2>动作</h2><nav id="motion"></nav>
+<p id="hint" aria-live="polite"></p>
+<details><summary>逐层查看 · <span id="count"></span></summary>
+<button id="reset">显示全部图层</button><div id="layers"></div></details>
+<a id="psd">打开当前服装的分层 PSD</a><a id="png" target="_blank">查看透明 PNG 原图</a>
+</aside></main>
+<script>
+/*RENDERER*/
+const rigs=/*RIGS*/
+const $=s=>document.querySelector(s), base='./dsh-jingyulang/assets/'
+const avatar=new AvatarRenderer()
+const provider=outfit=>({ok:true,rig:rigs[outfit],assetBase:base})
+const hide=new Set()
+function button(parent,id,label,fn){
+ const b=document.createElement('button')
+ b.dataset.id=id
+ b.textContent=label
+ b.onclick=fn
+ $(parent).append(b)
+ return b
+}
+function controls(){
+ const c=avatar.outfit,rig=rigs[c]
+ $('#hint').textContent=rig.outfitName+' · 三头身 Q 版'
+ $('#count').textContent=rig.layers.length+' 层'
+ $('#layers').replaceChildren()
+ for(const {id} of [...rig.layers].reverse()){
+   const label=document.createElement('label')
+   const input=document.createElement('input')
+   input.type='checkbox'
+   input.checked=!hide.has(id)
+   input.onchange=()=>{if(input.checked)hide.delete(id);else hide.add(id)}
+   label.append(input,id)
+   $('#layers').append(label)
+ }
+ for(const btn of $('#outfits').children)btn.setAttribute('aria-pressed',String(btn.dataset.id===c))
+ $('#png').href=base+'costume/'+c+'/preview.png'
+ $('#psd').href='./assets/jingyulang/psd/'+c+'.psd'
+}
+for(const [id,rig] of Object.entries(rigs)){
+ const b=button('#outfits',id,'',async()=>{
+   if(avatar.outfit===id)return
+   $('#hint').textContent='正在换装…'
+   if(await avatar.setOutfit(id))controls()
+   else if(avatar.outfit===id)$('#hint').textContent='读取图片失败'
+ })
+ const im=new Image(), label=document.createElement('div'), info=document.createElement('span')
+ im.src=base+'build/previews/'+id+'.png'
+ label.textContent=rig.outfitName
+ info.textContent='三头身 Q 版'
+ label.append(info);b.append(im,label)
+}
+for(const [id,title] of Object.entries({idle:'待机',surprised:'吃惊',shy:'害羞',lie_down:'趴着',tail_wrap:'抱尾巴',pet_head:'摸头',pet_ear:'碰耳鳍',pet_hand:'击掌',pet_tail:'摸尾巴'}))button('#motion',id,title,()=>avatar.play(id))
+const talk=button('#motion','talk','说话',()=>{avatar.setSpeaking(!avatar.speaking);talk.setAttribute('aria-pressed',String(avatar.speaking))})
+button('#motion','blink','眨眼',()=>{avatar.play('idle');avatar.renderAt(1.11)})
+button('#motion','look','看右边',()=>{const p=avatar._headCenterCss();avatar.setPointer(p.x+50,p.y)})
+$('#reset').onclick=()=>{hide.clear();controls()}
+Array.from($('#bg').children).forEach((b,i)=>b.onclick=()=>$('section').className=['','dark','grid'][i])
+avatar.init($('#stage'),{rigProvider:provider,outfit:'prince',frameExport:true})
+avatar.hiddenLayers=hide
+avatar.attachPointerEvents()
+avatar.ready.then(ok=>{if(ok)controls()})
+</script></html>

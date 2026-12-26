@@ -1,0 +1,11 @@
+# local evaluation artifacts and runtime data
+.scratch/
+.pnpm-store/
+data/
+node_modules/
+**/__pycache__/
+*.pyc
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

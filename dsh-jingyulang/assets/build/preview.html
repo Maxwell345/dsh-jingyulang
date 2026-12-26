@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鲸鱼郎 · 分层素材预览</title>
+<style>
+body{margin:0;background:#101b31;color:#e9f3ff;font-family:"Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 44px}h1{font-size:20px;font-weight:600}
+p{color:#a9bedb;line-height:1.7;font-size:13px}select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #496992;background:#182b49;color:#e9f3ff}
+.stage{margin-top:18px;padding:20px;border:1px solid #324d76;border-radius:18px;background:radial-gradient(ellipse at 50% 28%,#203b64,transparent 70%),#142239;min-height:360px;display:flex;justify-content:center;align-items:flex-end}
+img{max-width:100%;max-height:72vh;display:block}
+</style>
+</head>
+<body><main>
+<h1>鲸鱼郎 · 分层素材合成预览</h1>
+<p>这是素材管线生成的静态预览，只用于验收分层、透明边缘和换装。运行时动画请在桌宠窗口查看。</p>
+<label>服装 <select id="outfit">
+    <option value="prince">贵族王子</option>
+    <option value="suit">西装</option>
+    <option value="whiteshirt">白衬衫</option>
+    <option value="bartender">调酒师</option>
+    <option value="shota">蓝白校服</option>
+    <option value="maleservant">小男仆</option>
+</select></label>
+<div class="stage"><img id="preview" src="previews/prince.png" alt="服装预览"></div>
+<p>同一体型共享同一组脸、头发、耳鳍与尾巴层；换装只替换 costume_* 与 accessory 层。</p>
+</main>
+<script>
+const sel=document.getElementById('outfit'), img=document.getElementById('preview');
+sel.addEventListener('change',()=>{img.src='previews/'+sel.value+'.png'});
+</script>
+</body></html>

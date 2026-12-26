@@ -1,0 +1,4051 @@
+{
+  "manifest": {
+    "character": "jingyulang",
+    "displayName": "鲸鱼郎",
+    "version": 1
+  },
+  "errors": [],
+  "warnings": [],
+  "coreReady": true,
+  "complete": true,
+  "costumes": [
+    {
+      "id": "prince",
+      "name": "贵族王子",
+      "body": "chibi",
+      "measured": {
+        "crown": 96,
+        "chin": 1056,
+        "sole": 2976
+      },
+      "headUnits": 3,
+      "coreReady": true,
+      "poseReady": true,
+      "complete": true,
+      "coreErrors": [],
+      "warnings": [],
+      "missingParts": [],
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/chibi/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1196,
+              1453,
+              1914,
+              2178
+            ]
+          }
+        },
+        {
+          "id": "back_hair",
+          "src": "character/chibi/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              477,
+              120,
+              1577,
+              1075
+            ]
+          }
+        },
+        {
+          "id": "body_base",
+          "src": "character/chibi/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              867,
+              1193,
+              1178,
+              1791
+            ]
+          }
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/prince/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              680,
+              1674,
+              1343,
+              2976
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "src": "character/chibi/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              954,
+              995,
+              1094,
+              1142
+            ]
+          }
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/prince/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              730,
+              1060,
+              1312,
+              1690
+            ]
+          }
+        },
+        {
+          "id": "ear_l",
+          "src": "character/chibi/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              503,
+              795,
+              761,
+              971
+            ]
+          }
+        },
+        {
+          "id": "ear_r",
+          "src": "character/chibi/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1288,
+              795,
+              1546,
+              971
+            ]
+          }
+        },
+        {
+          "id": "head_base",
+          "src": "character/chibi/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              722,
+              493,
+              1326,
+              1056
+            ]
+          }
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/chibi/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              769,
+              787,
+              957,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/chibi/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1091,
+              787,
+              1279,
+              932
+            ]
+          }
+        },
+        {
+          "id": "iris_l",
+          "src": "character/chibi/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              796,
+              782,
+              931,
+              929
+            ]
+          }
+        },
+        {
+          "id": "iris_r",
+          "src": "character/chibi/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1118,
+              782,
+              1253,
+              929
+            ]
+          }
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/chibi/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              844,
+              830,
+              883,
+              878
+            ]
+          }
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/chibi/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1166,
+              830,
+              1205,
+              878
+            ]
+          }
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/chibi/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              859,
+              807,
+              885,
+              834
+            ]
+          }
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/chibi/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1160,
+              807,
+              1186,
+              834
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/chibi/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              745,
+              765,
+              970,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/chibi/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1068,
+              765,
+              1293,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/chibi/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              800,
+              916,
+              926,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/chibi/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1122,
+              916,
+              1248,
+              932
+            ]
+          }
+        },
+        {
+          "id": "brow_l",
+          "src": "character/chibi/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              752,
+              684,
+              929,
+              703
+            ]
+          }
+        },
+        {
+          "id": "brow_r",
+          "src": "character/chibi/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1073,
+              684,
+              1250,
+              703
+            ]
+          }
+        },
+        {
+          "id": "mouth",
+          "src": "character/chibi/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1007,
+              980,
+              1041,
+              984
+            ]
+          }
+        },
+        {
+          "id": "front_hair",
+          "src": "character/chibi/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              460,
+              96,
+              1621,
+              949
+            ]
+          }
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/chibi/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              447,
+              546,
+              806,
+              948
+            ]
+          }
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/chibi/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1247,
+              528,
+              1552,
+              935
+            ]
+          }
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/prince/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              529,
+              1184,
+              862,
+              1902
+            ]
+          }
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/prince/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1179,
+              1184,
+              1494,
+              1902
+            ]
+          }
+        },
+        {
+          "id": "hand_l",
+          "src": "character/chibi/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              537,
+              1835,
+              693,
+              2029
+            ]
+          }
+        },
+        {
+          "id": "hand_r",
+          "src": "character/chibi/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1347,
+              1837,
+              1503,
+              2028
+            ]
+          }
+        },
+        {
+          "id": "accessory",
+          "src": "costume/prince/accessory.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              858,
+              1160,
+              1195,
+              1438
+            ]
+          }
+        }
+      ],
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "poses": {
+        "lie_down": {
+          "id": "lie_down",
+          "label": "趴着",
+          "mode": "full",
+          "available": true,
+          "src": "costume/prince/lie_down.png"
+        },
+        "tail_wrap": {
+          "id": "tail_wrap",
+          "label": "尾巴绕前",
+          "mode": "overlay",
+          "available": true,
+          "hide": [
+            "tail",
+            "hand_r"
+          ],
+          "layers": [
+            {
+              "id": "tail_wrap_tail",
+              "src": "character/chibi/poses/tail_wrap_tail.png",
+              "attach": "body",
+              "motion": "tail_wrap",
+              "depth": 0.45,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_hand",
+              "src": "character/chibi/poses/tail_wrap_hand.png",
+              "attach": "body",
+              "motion": "tail_wrap_hand",
+              "depth": 0.7,
+              "available": true
+            }
+          ]
+        }
+      },
+      "preview": "costume/prince/preview.png",
+      "previewReady": true
+    },
+    {
+      "id": "suit",
+      "name": "西装",
+      "body": "chibi",
+      "measured": {
+        "crown": 96,
+        "chin": 1056,
+        "sole": 2976
+      },
+      "headUnits": 3,
+      "coreReady": true,
+      "poseReady": true,
+      "complete": true,
+      "coreErrors": [],
+      "warnings": [],
+      "missingParts": [],
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/chibi/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1196,
+              1453,
+              1914,
+              2178
+            ]
+          }
+        },
+        {
+          "id": "back_hair",
+          "src": "character/chibi/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              477,
+              120,
+              1577,
+              1075
+            ]
+          }
+        },
+        {
+          "id": "body_base",
+          "src": "character/chibi/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              867,
+              1193,
+              1178,
+              1791
+            ]
+          }
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/suit/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              674,
+              1673,
+              1378,
+              2976
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "src": "character/chibi/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              954,
+              995,
+              1094,
+              1142
+            ]
+          }
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/suit/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              767,
+              1060,
+              1274,
+              1690
+            ]
+          }
+        },
+        {
+          "id": "ear_l",
+          "src": "character/chibi/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              503,
+              795,
+              761,
+              971
+            ]
+          }
+        },
+        {
+          "id": "ear_r",
+          "src": "character/chibi/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1288,
+              795,
+              1546,
+              971
+            ]
+          }
+        },
+        {
+          "id": "head_base",
+          "src": "character/chibi/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              722,
+              493,
+              1326,
+              1056
+            ]
+          }
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/chibi/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              769,
+              787,
+              957,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/chibi/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1091,
+              787,
+              1279,
+              932
+            ]
+          }
+        },
+        {
+          "id": "iris_l",
+          "src": "character/chibi/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              796,
+              782,
+              931,
+              929
+            ]
+          }
+        },
+        {
+          "id": "iris_r",
+          "src": "character/chibi/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1118,
+              782,
+              1253,
+              929
+            ]
+          }
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/chibi/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              844,
+              830,
+              883,
+              878
+            ]
+          }
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/chibi/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1166,
+              830,
+              1205,
+              878
+            ]
+          }
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/chibi/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              859,
+              807,
+              885,
+              834
+            ]
+          }
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/chibi/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1160,
+              807,
+              1186,
+              834
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/chibi/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              745,
+              765,
+              970,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/chibi/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1068,
+              765,
+              1293,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/chibi/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              800,
+              916,
+              926,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/chibi/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1122,
+              916,
+              1248,
+              932
+            ]
+          }
+        },
+        {
+          "id": "brow_l",
+          "src": "character/chibi/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              752,
+              684,
+              929,
+              703
+            ]
+          }
+        },
+        {
+          "id": "brow_r",
+          "src": "character/chibi/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1073,
+              684,
+              1250,
+              703
+            ]
+          }
+        },
+        {
+          "id": "mouth",
+          "src": "character/chibi/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1007,
+              980,
+              1041,
+              984
+            ]
+          }
+        },
+        {
+          "id": "front_hair",
+          "src": "character/chibi/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              460,
+              96,
+              1621,
+              949
+            ]
+          }
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/chibi/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              447,
+              546,
+              806,
+              948
+            ]
+          }
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/chibi/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1247,
+              528,
+              1552,
+              935
+            ]
+          }
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/suit/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              544,
+              1191,
+              811,
+              1900
+            ]
+          }
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/suit/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1231,
+              1187,
+              1490,
+              1900
+            ]
+          }
+        },
+        {
+          "id": "hand_l",
+          "src": "character/chibi/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              537,
+              1835,
+              693,
+              2029
+            ]
+          }
+        },
+        {
+          "id": "hand_r",
+          "src": "character/chibi/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1347,
+              1837,
+              1503,
+              2028
+            ]
+          }
+        },
+        {
+          "id": "accessory",
+          "src": "costume/suit/accessory.png",
+          "attach": "head",
+          "motion": "breathe",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              700,
+              204,
+              1526,
+              1028
+            ]
+          }
+        }
+      ],
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "poses": {
+        "lie_down": {
+          "id": "lie_down",
+          "label": "趴着",
+          "mode": "full",
+          "available": true,
+          "src": "costume/suit/lie_down.png"
+        },
+        "tail_wrap": {
+          "id": "tail_wrap",
+          "label": "尾巴绕前",
+          "mode": "overlay",
+          "available": true,
+          "hide": [
+            "tail",
+            "hand_r"
+          ],
+          "layers": [
+            {
+              "id": "tail_wrap_tail",
+              "src": "character/chibi/poses/tail_wrap_tail.png",
+              "attach": "body",
+              "motion": "tail_wrap",
+              "depth": 0.45,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_hand",
+              "src": "character/chibi/poses/tail_wrap_hand.png",
+              "attach": "body",
+              "motion": "tail_wrap_hand",
+              "depth": 0.7,
+              "available": true
+            }
+          ]
+        }
+      },
+      "preview": "costume/suit/preview.png",
+      "previewReady": true
+    },
+    {
+      "id": "whiteshirt",
+      "name": "白衬衫",
+      "body": "chibi",
+      "measured": {
+        "crown": 96,
+        "chin": 1056,
+        "sole": 2976
+      },
+      "headUnits": 3,
+      "coreReady": true,
+      "poseReady": true,
+      "complete": true,
+      "coreErrors": [],
+      "warnings": [],
+      "missingParts": [],
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/chibi/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1196,
+              1453,
+              1914,
+              2178
+            ]
+          }
+        },
+        {
+          "id": "back_hair",
+          "src": "character/chibi/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              477,
+              120,
+              1577,
+              1075
+            ]
+          }
+        },
+        {
+          "id": "body_base",
+          "src": "character/chibi/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              867,
+              1193,
+              1178,
+              1791
+            ]
+          }
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/whiteshirt/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              676,
+              1674,
+              1372,
+              2976
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "src": "character/chibi/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              954,
+              995,
+              1094,
+              1142
+            ]
+          }
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/whiteshirt/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              757,
+              1060,
+              1285,
+              1690
+            ]
+          }
+        },
+        {
+          "id": "ear_l",
+          "src": "character/chibi/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              503,
+              795,
+              761,
+              971
+            ]
+          }
+        },
+        {
+          "id": "ear_r",
+          "src": "character/chibi/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1288,
+              795,
+              1546,
+              971
+            ]
+          }
+        },
+        {
+          "id": "head_base",
+          "src": "character/chibi/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              722,
+              493,
+              1326,
+              1056
+            ]
+          }
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/chibi/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              769,
+              787,
+              957,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/chibi/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1091,
+              787,
+              1279,
+              932
+            ]
+          }
+        },
+        {
+          "id": "iris_l",
+          "src": "character/chibi/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              796,
+              782,
+              931,
+              929
+            ]
+          }
+        },
+        {
+          "id": "iris_r",
+          "src": "character/chibi/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1118,
+              782,
+              1253,
+              929
+            ]
+          }
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/chibi/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              844,
+              830,
+              883,
+              878
+            ]
+          }
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/chibi/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1166,
+              830,
+              1205,
+              878
+            ]
+          }
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/chibi/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              859,
+              807,
+              885,
+              834
+            ]
+          }
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/chibi/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1160,
+              807,
+              1186,
+              834
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/chibi/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              745,
+              765,
+              970,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/chibi/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1068,
+              765,
+              1293,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/chibi/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              800,
+              916,
+              926,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/chibi/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1122,
+              916,
+              1248,
+              932
+            ]
+          }
+        },
+        {
+          "id": "brow_l",
+          "src": "character/chibi/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              752,
+              684,
+              929,
+              703
+            ]
+          }
+        },
+        {
+          "id": "brow_r",
+          "src": "character/chibi/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1073,
+              684,
+              1250,
+              703
+            ]
+          }
+        },
+        {
+          "id": "mouth",
+          "src": "character/chibi/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1007,
+              980,
+              1041,
+              984
+            ]
+          }
+        },
+        {
+          "id": "front_hair",
+          "src": "character/chibi/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              460,
+              96,
+              1621,
+              949
+            ]
+          }
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/chibi/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              447,
+              546,
+              806,
+              948
+            ]
+          }
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/chibi/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1247,
+              528,
+              1552,
+              935
+            ]
+          }
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/whiteshirt/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              550,
+              1218,
+              838,
+              1902
+            ]
+          }
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/whiteshirt/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1204,
+              1209,
+              1487,
+              1902
+            ]
+          }
+        },
+        {
+          "id": "hand_l",
+          "src": "character/chibi/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              537,
+              1835,
+              693,
+              2029
+            ]
+          }
+        },
+        {
+          "id": "hand_r",
+          "src": "character/chibi/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1347,
+              1837,
+              1503,
+              2028
+            ]
+          }
+        },
+        {
+          "id": "accessory",
+          "src": "costume/whiteshirt/accessory.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1074,
+              1306,
+              1223,
+              1511
+            ]
+          }
+        }
+      ],
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "poses": {
+        "lie_down": {
+          "id": "lie_down",
+          "label": "趴着",
+          "mode": "full",
+          "available": true,
+          "src": "costume/whiteshirt/lie_down.png"
+        },
+        "tail_wrap": {
+          "id": "tail_wrap",
+          "label": "尾巴绕前",
+          "mode": "overlay",
+          "available": true,
+          "hide": [
+            "tail",
+            "hand_r"
+          ],
+          "layers": [
+            {
+              "id": "tail_wrap_tail",
+              "src": "character/chibi/poses/tail_wrap_tail.png",
+              "attach": "body",
+              "motion": "tail_wrap",
+              "depth": 0.45,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_hand",
+              "src": "character/chibi/poses/tail_wrap_hand.png",
+              "attach": "body",
+              "motion": "tail_wrap_hand",
+              "depth": 0.7,
+              "available": true
+            }
+          ]
+        }
+      },
+      "preview": "costume/whiteshirt/preview.png",
+      "previewReady": true
+    },
+    {
+      "id": "bartender",
+      "name": "调酒师",
+      "body": "chibi",
+      "measured": {
+        "crown": 96,
+        "chin": 1056,
+        "sole": 2976
+      },
+      "headUnits": 3,
+      "coreReady": true,
+      "poseReady": true,
+      "complete": true,
+      "coreErrors": [],
+      "warnings": [],
+      "missingParts": [],
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/chibi/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1196,
+              1453,
+              1914,
+              2178
+            ]
+          }
+        },
+        {
+          "id": "back_hair",
+          "src": "character/chibi/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              477,
+              120,
+              1577,
+              1075
+            ]
+          }
+        },
+        {
+          "id": "body_base",
+          "src": "character/chibi/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              867,
+              1193,
+              1178,
+              1791
+            ]
+          }
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/bartender/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              668,
+              1674,
+              1372,
+              2976
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "src": "character/chibi/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              954,
+              995,
+              1094,
+              1142
+            ]
+          }
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/bartender/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              778,
+              1060,
+              1264,
+              1690
+            ]
+          }
+        },
+        {
+          "id": "ear_l",
+          "src": "character/chibi/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              503,
+              795,
+              761,
+              971
+            ]
+          }
+        },
+        {
+          "id": "ear_r",
+          "src": "character/chibi/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1288,
+              795,
+              1546,
+              971
+            ]
+          }
+        },
+        {
+          "id": "head_base",
+          "src": "character/chibi/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              722,
+              493,
+              1326,
+              1056
+            ]
+          }
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/chibi/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              769,
+              787,
+              957,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/chibi/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1091,
+              787,
+              1279,
+              932
+            ]
+          }
+        },
+        {
+          "id": "iris_l",
+          "src": "character/chibi/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              796,
+              782,
+              931,
+              929
+            ]
+          }
+        },
+        {
+          "id": "iris_r",
+          "src": "character/chibi/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1118,
+              782,
+              1253,
+              929
+            ]
+          }
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/chibi/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              844,
+              830,
+              883,
+              878
+            ]
+          }
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/chibi/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1166,
+              830,
+              1205,
+              878
+            ]
+          }
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/chibi/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              859,
+              807,
+              885,
+              834
+            ]
+          }
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/chibi/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1160,
+              807,
+              1186,
+              834
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/chibi/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              745,
+              765,
+              970,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/chibi/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1068,
+              765,
+              1293,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/chibi/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              800,
+              916,
+              926,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/chibi/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1122,
+              916,
+              1248,
+              932
+            ]
+          }
+        },
+        {
+          "id": "brow_l",
+          "src": "character/chibi/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              752,
+              684,
+              929,
+              703
+            ]
+          }
+        },
+        {
+          "id": "brow_r",
+          "src": "character/chibi/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1073,
+              684,
+              1250,
+              703
+            ]
+          }
+        },
+        {
+          "id": "mouth",
+          "src": "character/chibi/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1007,
+              980,
+              1041,
+              984
+            ]
+          }
+        },
+        {
+          "id": "front_hair",
+          "src": "character/chibi/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              460,
+              96,
+              1621,
+              949
+            ]
+          }
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/chibi/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              447,
+              546,
+              806,
+              948
+            ]
+          }
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/chibi/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1247,
+              528,
+              1552,
+              935
+            ]
+          }
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/bartender/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              554,
+              1164,
+              827,
+              1896
+            ]
+          }
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/bartender/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1214,
+              1158,
+              1486,
+              1889
+            ]
+          }
+        },
+        {
+          "id": "hand_l",
+          "src": "character/chibi/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              537,
+              1835,
+              693,
+              2029
+            ]
+          }
+        },
+        {
+          "id": "hand_r",
+          "src": "character/chibi/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1347,
+              1837,
+              1503,
+              2028
+            ]
+          }
+        },
+        {
+          "id": "accessory",
+          "src": "costume/bartender/accessory.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1099,
+              1239,
+              1231,
+              1400
+            ]
+          }
+        }
+      ],
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "poses": {
+        "lie_down": {
+          "id": "lie_down",
+          "label": "趴着",
+          "mode": "full",
+          "available": true,
+          "src": "costume/bartender/lie_down.png"
+        },
+        "tail_wrap": {
+          "id": "tail_wrap",
+          "label": "尾巴绕前",
+          "mode": "overlay",
+          "available": true,
+          "hide": [
+            "tail",
+            "hand_r"
+          ],
+          "layers": [
+            {
+              "id": "tail_wrap_tail",
+              "src": "character/chibi/poses/tail_wrap_tail.png",
+              "attach": "body",
+              "motion": "tail_wrap",
+              "depth": 0.45,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_hand",
+              "src": "character/chibi/poses/tail_wrap_hand.png",
+              "attach": "body",
+              "motion": "tail_wrap_hand",
+              "depth": 0.7,
+              "available": true
+            }
+          ]
+        }
+      },
+      "preview": "costume/bartender/preview.png",
+      "previewReady": true
+    },
+    {
+      "id": "shota",
+      "name": "蓝白校服",
+      "body": "chibi",
+      "measured": {
+        "crown": 96,
+        "chin": 1056,
+        "sole": 2976
+      },
+      "headUnits": 3,
+      "coreReady": true,
+      "poseReady": true,
+      "complete": true,
+      "coreErrors": [],
+      "warnings": [],
+      "missingParts": [],
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/chibi/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1196,
+              1453,
+              1914,
+              2178
+            ]
+          }
+        },
+        {
+          "id": "back_hair",
+          "src": "character/chibi/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              477,
+              120,
+              1577,
+              1075
+            ]
+          }
+        },
+        {
+          "id": "body_base",
+          "src": "character/chibi/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              867,
+              1193,
+              1178,
+              1791
+            ]
+          }
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/shota/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              676,
+              1672,
+              1359,
+              2976
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "src": "character/chibi/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              954,
+              995,
+              1094,
+              1142
+            ]
+          }
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/shota/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              761,
+              1060,
+              1279,
+              1690
+            ]
+          }
+        },
+        {
+          "id": "ear_l",
+          "src": "character/chibi/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              503,
+              795,
+              761,
+              971
+            ]
+          }
+        },
+        {
+          "id": "ear_r",
+          "src": "character/chibi/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1288,
+              795,
+              1546,
+              971
+            ]
+          }
+        },
+        {
+          "id": "head_base",
+          "src": "character/chibi/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              722,
+              493,
+              1326,
+              1056
+            ]
+          }
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/chibi/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              769,
+              787,
+              957,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/chibi/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1091,
+              787,
+              1279,
+              932
+            ]
+          }
+        },
+        {
+          "id": "iris_l",
+          "src": "character/chibi/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              796,
+              782,
+              931,
+              929
+            ]
+          }
+        },
+        {
+          "id": "iris_r",
+          "src": "character/chibi/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1118,
+              782,
+              1253,
+              929
+            ]
+          }
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/chibi/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              844,
+              830,
+              883,
+              878
+            ]
+          }
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/chibi/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1166,
+              830,
+              1205,
+              878
+            ]
+          }
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/chibi/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              859,
+              807,
+              885,
+              834
+            ]
+          }
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/chibi/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1160,
+              807,
+              1186,
+              834
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/chibi/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              745,
+              765,
+              970,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/chibi/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1068,
+              765,
+              1293,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/chibi/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              800,
+              916,
+              926,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/chibi/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1122,
+              916,
+              1248,
+              932
+            ]
+          }
+        },
+        {
+          "id": "brow_l",
+          "src": "character/chibi/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              752,
+              684,
+              929,
+              703
+            ]
+          }
+        },
+        {
+          "id": "brow_r",
+          "src": "character/chibi/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1073,
+              684,
+              1250,
+              703
+            ]
+          }
+        },
+        {
+          "id": "mouth",
+          "src": "character/chibi/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1007,
+              980,
+              1041,
+              984
+            ]
+          }
+        },
+        {
+          "id": "front_hair",
+          "src": "character/chibi/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              460,
+              96,
+              1621,
+              949
+            ]
+          }
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/chibi/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              447,
+              546,
+              806,
+              948
+            ]
+          }
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/chibi/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1247,
+              528,
+              1552,
+              935
+            ]
+          }
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/shota/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              555,
+              1206,
+              831,
+              1860
+            ]
+          }
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/shota/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1210,
+              1208,
+              1460,
+              1887
+            ]
+          }
+        },
+        {
+          "id": "hand_l",
+          "src": "character/chibi/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              537,
+              1835,
+              693,
+              2029
+            ]
+          }
+        },
+        {
+          "id": "hand_r",
+          "src": "character/chibi/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1347,
+              1837,
+              1503,
+              2028
+            ]
+          }
+        },
+        {
+          "id": "accessory",
+          "src": "costume/shota/accessory.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1072,
+              1261,
+              1219,
+              1438
+            ]
+          }
+        }
+      ],
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "poses": {
+        "lie_down": {
+          "id": "lie_down",
+          "label": "趴着",
+          "mode": "full",
+          "available": true,
+          "src": "costume/shota/lie_down.png"
+        },
+        "tail_wrap": {
+          "id": "tail_wrap",
+          "label": "尾巴绕前",
+          "mode": "overlay",
+          "available": true,
+          "hide": [
+            "tail",
+            "hand_r"
+          ],
+          "layers": [
+            {
+              "id": "tail_wrap_tail",
+              "src": "character/chibi/poses/tail_wrap_tail.png",
+              "attach": "body",
+              "motion": "tail_wrap",
+              "depth": 0.45,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_hand",
+              "src": "character/chibi/poses/tail_wrap_hand.png",
+              "attach": "body",
+              "motion": "tail_wrap_hand",
+              "depth": 0.7,
+              "available": true
+            }
+          ]
+        }
+      },
+      "preview": "costume/shota/preview.png",
+      "previewReady": true
+    },
+    {
+      "id": "maleservant",
+      "name": "小男仆",
+      "body": "chibi",
+      "measured": {
+        "crown": 96,
+        "chin": 1056,
+        "sole": 2976
+      },
+      "headUnits": 3,
+      "coreReady": true,
+      "poseReady": true,
+      "complete": true,
+      "coreErrors": [],
+      "warnings": [],
+      "missingParts": [],
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/chibi/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1196,
+              1453,
+              1914,
+              2178
+            ]
+          }
+        },
+        {
+          "id": "back_hair",
+          "src": "character/chibi/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              477,
+              120,
+              1577,
+              1075
+            ]
+          }
+        },
+        {
+          "id": "body_base",
+          "src": "character/chibi/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              867,
+              1193,
+              1178,
+              1791
+            ]
+          }
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/maleservant/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              651,
+              1673,
+              1365,
+              2976
+            ]
+          }
+        },
+        {
+          "id": "neck",
+          "src": "character/chibi/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              954,
+              995,
+              1094,
+              1142
+            ]
+          }
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/maleservant/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              757,
+              1060,
+              1287,
+              1690
+            ]
+          }
+        },
+        {
+          "id": "ear_l",
+          "src": "character/chibi/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              503,
+              795,
+              761,
+              971
+            ]
+          }
+        },
+        {
+          "id": "ear_r",
+          "src": "character/chibi/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1288,
+              795,
+              1546,
+              971
+            ]
+          }
+        },
+        {
+          "id": "head_base",
+          "src": "character/chibi/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              722,
+              493,
+              1326,
+              1056
+            ]
+          }
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/chibi/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              769,
+              787,
+              957,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/chibi/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1091,
+              787,
+              1279,
+              932
+            ]
+          }
+        },
+        {
+          "id": "iris_l",
+          "src": "character/chibi/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              796,
+              782,
+              931,
+              929
+            ]
+          }
+        },
+        {
+          "id": "iris_r",
+          "src": "character/chibi/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1118,
+              782,
+              1253,
+              929
+            ]
+          }
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/chibi/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              844,
+              830,
+              883,
+              878
+            ]
+          }
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/chibi/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1166,
+              830,
+              1205,
+              878
+            ]
+          }
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/chibi/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              859,
+              807,
+              885,
+              834
+            ]
+          }
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/chibi/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1160,
+              807,
+              1186,
+              834
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/chibi/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              745,
+              765,
+              970,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/chibi/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1068,
+              765,
+              1293,
+              822
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/chibi/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              800,
+              916,
+              926,
+              932
+            ]
+          }
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/chibi/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1122,
+              916,
+              1248,
+              932
+            ]
+          }
+        },
+        {
+          "id": "brow_l",
+          "src": "character/chibi/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              752,
+              684,
+              929,
+              703
+            ]
+          }
+        },
+        {
+          "id": "brow_r",
+          "src": "character/chibi/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1073,
+              684,
+              1250,
+              703
+            ]
+          }
+        },
+        {
+          "id": "mouth",
+          "src": "character/chibi/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1007,
+              980,
+              1041,
+              984
+            ]
+          }
+        },
+        {
+          "id": "front_hair",
+          "src": "character/chibi/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              460,
+              96,
+              1621,
+              949
+            ]
+          }
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/chibi/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              447,
+              546,
+              806,
+              948
+            ]
+          }
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/chibi/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1247,
+              528,
+              1552,
+              935
+            ]
+          }
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/maleservant/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              517,
+              1182,
+              827,
+              2075
+            ]
+          }
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/maleservant/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1214,
+              1180,
+              1489,
+              2075
+            ]
+          }
+        },
+        {
+          "id": "hand_l",
+          "src": "character/chibi/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              537,
+              1835,
+              693,
+              2029
+            ]
+          }
+        },
+        {
+          "id": "hand_r",
+          "src": "character/chibi/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              1347,
+              1837,
+              1503,
+              2028
+            ]
+          }
+        },
+        {
+          "id": "accessory",
+          "src": "costume/maleservant/accessory.png",
+          "attach": "head",
+          "motion": "breathe",
+          "depth": 0.84,
+          "info": {
+            "exists": true,
+            "width": 2048,
+            "height": 3072,
+            "alpha": true,
+            "bounds": [
+              691,
+              159,
+              1376,
+              467
+            ]
+          }
+        }
+      ],
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "poses": {
+        "lie_down": {
+          "id": "lie_down",
+          "label": "趴着",
+          "mode": "full",
+          "available": true,
+          "src": "costume/maleservant/lie_down.png"
+        },
+        "tail_wrap": {
+          "id": "tail_wrap",
+          "label": "尾巴绕前",
+          "mode": "overlay",
+          "available": true,
+          "hide": [
+            "tail",
+            "hand_r"
+          ],
+          "layers": [
+            {
+              "id": "tail_wrap_tail",
+              "src": "character/chibi/poses/tail_wrap_tail.png",
+              "attach": "body",
+              "motion": "tail_wrap",
+              "depth": 0.45,
+              "available": true
+            },
+            {
+              "id": "tail_wrap_hand",
+              "src": "character/chibi/poses/tail_wrap_hand.png",
+              "attach": "body",
+              "motion": "tail_wrap_hand",
+              "depth": 0.7,
+              "available": true
+            }
+          ]
+        }
+      },
+      "preview": "costume/maleservant/preview.png",
+      "previewReady": true
+    }
+  ]
+}

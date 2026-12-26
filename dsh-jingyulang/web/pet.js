@@ -1,0 +1,444 @@
+const params = new URLSearchParams(location.search)
+const shell = window.jingyulangShell || null
+if (shell?.isElectron || params.get('shell') === 'electron') document.body.classList.add('electron')
+else if (params.get('chroma') === '1') document.body.classList.add('chroma')
+
+const $ = (selector) => document.querySelector(selector)
+const avatarEl = $('#avatar')
+const bubble = $('#bubble')
+const toast = $('#toast')
+const restingBadge = $('#restingBadge')
+const outfitMenu = $('#outfitMenu')
+const toolbar = $('#toolbar')
+const petRoot = $('#petRoot')
+const petColumn = $('#petColumn')
+const chatDock = $('#chatDock')
+const chatFrame = $('#chatFrame')
+const contextMenu = $('#contextMenu')
+const hitLayer = $('#hitLayer')
+const particles = $('#particles')
+const restButton = $('#restButton')
+const menuRest = $('#menuRest')
+
+let avatar = null
+let state = null
+let assets = null
+let bubbleTimer = null
+let toastTimer = null
+let lastZone = ''
+let rapid = 0
+let rapidAt = 0
+let unsubscribeCursor = null
+let menuSignature = ''
+
+function escapeText(value) { return String(value ?? '') }
+
+async function api(path, body) {
+  const res = await fetch(`/dsh-jingyulang/api${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: body === undefined
+      ? { accept: 'application/json' }
+      : { 'content-type': 'application/json', accept: 'application/json' },
+    credentials: 'same-origin',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
+  return data
+}
+
+function petScale() {
+  const n = Number(state?.scale)
+  return Number.isFinite(n) && n > 0 ? Math.min(1.8, Math.max(0.6, n)) : 1
+}
+
+function collapsedSize() {
+  const s = petScale()
+  return { width: Math.round(380 * s), height: Math.round(600 * s) }
+}
+
+function expandedSize() {
+  const s = petScale()
+  const base = collapsedSize()
+  return {
+    width: Math.min(1200, Math.round(380 * s + 460)),
+    height: Math.min(1100, base.height),
+  }
+}
+
+function showToast(message, type = '') {
+  if (!message) return
+  toast.hidden = false
+  toast.className = `toast ${type}`.trim()
+  toast.textContent = message
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toast.hidden = true }, 3200)
+}
+
+function showBubble(message, actions = []) {
+  if (!message) return
+  bubble.hidden = false
+  bubble.textContent = message
+  bubble.style.animation = 'none'
+  void bubble.offsetWidth
+  bubble.style.animation = ''
+  clearTimeout(bubbleTimer)
+  bubbleTimer = setTimeout(() => { bubble.hidden = true }, Number(state?.speechMs) || 9000)
+  play(actions)
+}
+
+function play(actions) {
+  if (!avatar) return
+  const list = (Array.isArray(actions) ? actions : [actions]).filter(Boolean)
+  if (!list.length) return
+  avatar.play(list[0])
+}
+
+async function refreshState({ initial = false } = {}) {
+  const r = await api('/pet/state')
+  await applyState(r.state, r.assets, { syncOutfit: true })
+  if (initial) syncAvatarDom()
+  return r
+}
+
+async function applyState(nextState, nextAssets = assets, { syncOutfit = false } = {}) {
+  if (nextState) state = nextState
+  if (nextAssets) assets = nextAssets
+  if (state) {
+    document.documentElement.style.setProperty('--pet-scale', String(petScale()))
+    restingBadge.hidden = !state.asleep
+    restButton.title = state.asleep ? '唤醒鲸鱼郎' : '让他休息'
+    menuRest.textContent = state.asleep ? '唤醒' : '让他休息'
+    if (syncOutfit && avatar && state.outfit && avatar.outfit !== state.outfit) {
+      await avatar.setOutfit(state.outfit)
+      syncAvatarDom()
+    }
+  }
+  updateOutfitMenu()
+}
+
+function syncAvatarDom() {
+  const ready = avatarEl.dataset.avatarState === 'ready'
+  hitLayer.hidden = !ready
+  petColumn.classList.toggle('has-rig', ready)
+  if (avatar && state?.asleep && ready) avatar.play('lie_down')
+}
+
+function outfitMeta() {
+  if (Array.isArray(state?.outfitMeta) && state.outfitMeta.length) return state.outfitMeta
+  return [
+    { id: 'prince', name: '贵族王子', body: 'chibi' },
+    { id: 'suit', name: '西装', body: 'chibi' },
+    { id: 'whiteshirt', name: '白衬衫', body: 'chibi' },
+    { id: 'bartender', name: '调酒师', body: 'chibi' },
+    { id: 'shota', name: '蓝白校服', body: 'chibi' },
+    { id: 'maleservant', name: '小男仆', body: 'chibi' },
+  ]
+}
+
+function updateOutfitMenu() {
+  const items = outfitMeta()
+  const assetById = new Map((assets?.costumes || []).map((item) => [item.id, item]))
+  const signature = JSON.stringify([state?.outfit, assets?.costumes || [], assets?.anyCoreReady])
+  if (signature === menuSignature && outfitMenu.childElementCount) return
+  menuSignature = signature
+  outfitMenu.replaceChildren()
+  for (const item of items) {
+    const info = assetById.get(item.id)
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'outfit-item'
+    button.dataset.outfit = item.id
+    button.setAttribute('role', 'menuitemradio')
+    button.setAttribute('aria-checked', String(state?.outfit === item.id))
+    const mark = document.createElement('span')
+    mark.className = 'outfit-mark'
+    mark.textContent = escapeText(item.name.replace(/\s.*$/, '').charAt(0) || '鲸')
+    const text = document.createElement('span')
+    text.className = 'outfit-text'
+    const name = document.createElement('span')
+    name.className = 'outfit-name'
+    name.textContent = item.name
+    const sub = document.createElement('span')
+    sub.className = 'outfit-sub'
+    const bodyLabel = '三头身 Q 版'
+    const artLabel = info?.coreReady ? (info.complete ? ' · 分层齐备' : ' · 待补姿势层') : ' · 立绘待入库'
+    sub.textContent = bodyLabel + artLabel
+    text.append(name, sub)
+    const dot = document.createElement('span')
+    dot.className = `outfit-state${info?.complete ? ' complete' : info?.coreReady ? ' ready' : ''}`
+    dot.title = info?.complete ? '分层素材齐备' : info?.coreReady ? '核心分层可用' : '等待最终分层 PNG'
+    button.append(mark, text, dot)
+    outfitMenu.appendChild(button)
+  }
+}
+
+function spawnRipple(clientX, clientY) {
+  const rect = avatarEl.getBoundingClientRect()
+  const ripple = document.createElement('span')
+  ripple.className = 'pet-ripple'
+  ripple.style.left = `${clientX - rect.left}px`
+  ripple.style.top = `${clientY - rect.top}px`
+  particles.appendChild(ripple)
+  setTimeout(() => ripple.remove(), 760)
+}
+
+async function touch(zone) {
+  const now = Date.now()
+  if (zone === lastZone && now - rapidAt < 700) rapid++
+  else rapid = 1
+  lastZone = zone
+  rapidAt = now
+  try {
+    const r = await api('/pet/touch', { zone, n: rapid })
+    if (r.state) await applyState(r.state)
+    if (r.text) showBubble(r.text, r.actions || [])
+    restingBadge.hidden = !state?.asleep
+  } catch (err) {
+    showToast(`没碰到：${err.message}`, 'err')
+  }
+}
+
+const DRAG_THRESHOLD = 6
+const HOLD_TO_DRAG_MS = 260
+let gesture = null
+
+function beginDrag() {
+  if (!gesture || gesture.dragging) return
+  gesture.dragging = true
+  clearTimeout(gesture.holdTimer)
+  if (shell?.beginDrag) shell.beginDrag()
+}
+
+function finishGesture() {
+  if (!gesture) return
+  const g = gesture
+  gesture = null
+  clearTimeout(g.holdTimer)
+  try { petColumn.releasePointerCapture?.(g.pointerId) } catch {}
+  if (g.dragging && shell?.endDrag) shell.endDrag()
+}
+
+petColumn.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return
+  if (event.target.closest('.toolbar, .outfit-menu, .context-menu, .chat-dock, a, input, textarea, iframe')) return
+  if (event.target.closest('button') && !event.target.closest('.hit')) return
+  if (gesture) finishGesture()
+  const zone = event.target.closest('.hit')?.dataset.zone || ''
+  gesture = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    zone,
+    dragging: false,
+    startedAt: Date.now(),
+    holdTimer: null,
+  }
+  try { petColumn.setPointerCapture?.(event.pointerId) } catch {}
+  gesture.holdTimer = setTimeout(() => { if (gesture) beginDrag() }, HOLD_TO_DRAG_MS)
+})
+
+petColumn.addEventListener('pointermove', (event) => {
+  if (!gesture || event.pointerId !== gesture.pointerId) return
+  const dx = event.clientX - gesture.startX
+  const dy = event.clientY - gesture.startY
+  if (!gesture.dragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) beginDrag()
+  if (gesture.dragging) event.preventDefault()
+})
+
+petColumn.addEventListener('pointerup', (event) => {
+  if (!gesture || event.pointerId !== gesture.pointerId) return
+  const g = gesture
+  const quick = Date.now() - g.startedAt < 700
+  finishGesture()
+  if (!g.dragging && g.zone && quick) {
+    spawnRipple(event.clientX, event.clientY)
+    touch(g.zone)
+  }
+})
+
+petColumn.addEventListener('pointercancel', finishGesture)
+petColumn.addEventListener('lostpointercapture', finishGesture)
+window.addEventListener('pointerup', () => { if (gesture?.dragging) finishGesture() })
+
+async function resizeWindow(size) {
+  if (shell?.setSize) { try { await shell.setSize(size.width, size.height) } catch {} }
+  else { try { window.resizeTo(size.width, size.height) } catch {} }
+}
+
+async function setChatState(open) {
+  try { await api('/pet/chat-state', { open: Boolean(open) }) } catch {}
+}
+
+async function openChatPanel() {
+  if (shell?.focus) shell.focus()
+  else { try { window.focus() } catch {} }
+  if (document.body.classList.contains('chat-open')) return
+  document.body.classList.add('chat-open')
+  chatDock.hidden = false
+  chatFrame.src = `/dsh-jingyulang/chat?panel=1&v=${Date.now()}`
+  await resizeWindow(expandedSize())
+  await setChatState(true)
+}
+
+async function foldChatPanel({ summarize = true } = {}) {
+  if (!document.body.classList.contains('chat-open')) return
+  if (summarize) {
+    try { await api('/chat/close', {}) } catch {}
+  }
+  document.body.classList.remove('chat-open')
+  chatDock.hidden = true
+  chatFrame.src = 'about:blank'
+  await resizeWindow(collapsedSize())
+  await setChatState(false)
+}
+
+async function closePet() {
+  await foldChatPanel({ summarize: true })
+  try {
+    if (shell?.close) shell.close()
+    else {
+      await fetch('/dsh-jingyulang/api/pet/close', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' }, body: '{}',
+      })
+      window.close()
+    }
+  } catch {}
+}
+
+async function toggleRest() {
+  if (!state) return
+  restButton.disabled = true
+  try {
+    const wasAsleep = Boolean(state.asleep)
+    await api(wasAsleep ? '/wake' : '/sleep', {})
+    await refreshState()
+    showToast(wasAsleep ? '他醒了。' : '他先休息了，记忆会慢慢整理。', 'ok')
+  } catch (err) {
+    showToast(err.message, 'err')
+  } finally {
+    restButton.disabled = false
+  }
+}
+
+toolbar.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-act]')
+  if (!button) return
+  const act = button.dataset.act
+  if (act === 'chat') {
+    if (document.body.classList.contains('chat-open')) await foldChatPanel({ summarize: true })
+    else await openChatPanel()
+  } else if (act === 'outfit') {
+    outfitMenu.hidden = !outfitMenu.hidden
+    if (!outfitMenu.hidden) updateOutfitMenu()
+  } else if (act === 'rest') {
+    await toggleRest()
+  } else if (act === 'close') {
+    await closePet()
+  }
+})
+
+outfitMenu.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-outfit]')
+  if (!button) return
+  const outfit = button.dataset.outfit
+  button.disabled = true
+  try {
+    const r = await api('/pet/outfit', { outfit })
+    await applyState(r.state)
+    outfitMenu.hidden = true
+    const ok = avatar ? await avatar.setOutfit(outfit) : false
+    syncAvatarDom()
+    const name = outfitMeta().find((item) => item.id === outfit)?.name || outfit
+    showToast(ok ? `换成「${name}」了。` : `已选择「${name}」。最终分层素材待入库，当前保持待入库状态。`, ok ? 'ok' : '')
+  } catch (err) {
+    showToast(err.message, 'err')
+  } finally {
+    button.disabled = false
+  }
+})
+
+document.addEventListener('click', (event) => {
+  if (!outfitMenu.hidden && !event.target.closest('#outfitMenu') && !event.target.closest('[data-act="outfit"]')) outfitMenu.hidden = true
+  if (!contextMenu.hidden && !event.target.closest('#contextMenu')) contextMenu.hidden = true
+})
+
+petRoot.addEventListener('contextmenu', (event) => {
+  if (event.target.closest('#chatDock') || event.target.closest('#contextMenu')) return
+  if (event.target.closest('.toolbar, .outfit-menu')) return
+  event.preventDefault()
+  const x = Math.min(event.clientX, window.innerWidth - 172)
+  const y = Math.min(event.clientY, window.innerHeight - 190)
+  contextMenu.style.left = `${Math.max(8, x)}px`
+  contextMenu.style.top = `${Math.max(8, y)}px`
+  contextMenu.hidden = false
+})
+
+contextMenu.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-menu]')
+  if (!button) return
+  contextMenu.hidden = true
+  const act = button.dataset.menu
+  if (act === 'chat') await openChatPanel()
+  else if (act === 'outfit') { outfitMenu.hidden = false; updateOutfitMenu() }
+  else if (act === 'rest') await toggleRest()
+  else if (act === 'close') await closePet()
+})
+
+window.addEventListener('message', async (event) => {
+  if (event.origin !== location.origin) return
+  if (event.data?.type === 'jingyulang:fold-chat') await foldChatPanel({ summarize: true })
+  if (event.data?.type === 'jingyulang:speaking') avatar?.setSpeaking(Boolean(event.data.speaking))
+})
+
+window.addEventListener('beforeunload', () => {
+  if (document.body.classList.contains('chat-open')) {
+    try { navigator.sendBeacon('/dsh-jingyulang/api/chat/close', new Blob(['{}'], { type: 'application/json' })) } catch {}
+  }
+})
+
+function connectEvents() {
+  try {
+    const source = new EventSource('/dsh-jingyulang/api/pet/events')
+    source.onmessage = async (event) => {
+      try {
+        const data = JSON.parse(event.data)
+        if (data.type === 'say') showBubble(data.text, data.actions)
+        else if (data.type === 'open-chat') await openChatPanel()
+        else if (data.type === 'close-chat') await foldChatPanel({ summarize: false })
+        else if (data.type === 'state' && data.state) await applyState(data.state, data.assets, { syncOutfit: true })
+      } catch {}
+    }
+    source.onerror = () => { /* EventSource reconnects automatically */ }
+  } catch {}
+}
+
+async function bootAvatar() {
+  try {
+    const module = await import('/dsh-jingyulang/static/live2d/avatar.js?v=0.1.0')
+    avatar = new module.AvatarRenderer()
+  } catch (err) {
+    avatarEl.innerHTML = '<div class="jl-art-pending-card"><strong class="jl-art-title">鲸鱼郎 · 渲染模块未加载</strong><span class="jl-art-hint">请刷新窗口，或检查插件静态资源路由。</span></div>'
+    avatarEl.dataset.avatarState = 'error'
+    return
+  }
+  avatar.init(avatarEl, { outfit: state?.outfit || 'prince', fps: state?.fps || 30 })
+  avatar.attachPointerEvents(window)
+  if (typeof shell?.onCursor === 'function') {
+    unsubscribeCursor = shell.onCursor((point) => {
+      if (!avatar) return
+      if (!point || !Number.isFinite(Number(point.x)) || !Number.isFinite(Number(point.y))) { avatar.setPointer(null); return }
+      const rect = avatarEl.getBoundingClientRect()
+      avatar.setPointer(Number(point.x) - rect.left, Number(point.y) - rect.top)
+    })
+  }
+  await avatar.ready
+  syncAvatarDom()
+}
+
+await refreshState({ initial: true }).catch((err) => showToast(`读取状态失败：${err.message}`, 'err'))
+await bootAvatar()
+connectEvents()
+if (params.get('openChat') === '1') await openChatPanel()
+setInterval(() => { refreshState().catch(() => {}) }, 10000)

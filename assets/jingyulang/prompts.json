@@ -1,0 +1,77 @@
+{
+  "tool": "imagegen (built-in)",
+  "source": "suit_refs.png combines the eight suit references in assets/costume_conference/suit",
+  "prompts": [
+    {
+      "id": "chibi_whiteshirt",
+      "prompt": "Make a new single full body collectible CHIBI illustrated sprite for a desktop companion called 鲸鱼郎. Image 1 and the frontal full length chibis in image 2 are the specific silhouette, face roundness, eye style and proportions. Exactly THREE HEADS TALL, the WHOLE ROUND HEAD from hair top to chin takes one third of the figure, one head from chin to crotch and one for the legs. 12-year-old boy, fully clothed, sweet wholesome all-ages children's illustration. Plump round cheeks, tiny chin, serene reserved clever little face like image 1. Deep ocean blue big anime eyes with calm upper lids, both visible, tiny neutral closed mouth. Tousled deep navy short hair with one distinctive bright sky blue swooping lock in the middle, luminous little white highlights, round hair silhouette, no hair sticking up beyond the crown. Small blue whale fin ears with pale undersides extending sideways. Single smooth blue whale tail extending from behind hip toward viewer right and curling UP into a forked fluke completely OUTSIDE the legs. White loose long-sleeved buttoned shirt with a tiny blue whale embroidery on left chest pocket, dark navy slacks, round little black loafers. No headset or tie for this version. Symmetric straight-on neutral standing, short arms relaxed slightly away and clear negative space between arms and torso, tiny rounded hands hanging to sides, short legs, little feet apart, full head and soles within frame. Centered portrait 2:3. Polished detailed lineart and expressive clean color, preserve the calm Q style from the reference. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "suit/suit2.jpg",
+        "suit_refs",
+        "suit/suit1.jpg"
+      ]
+    },
+    {
+      "id": "chibi_suit",
+      "prompt": "Identity-preserving wardrobe edit of first reference, same exact three-head-tall Q-style 12 year old boy age appropriate, fully dressed and wholesome. One single front facing full-body cutout, portrait 2:3, exactly the same pose and placement. Preserve exact boy face, navy hair with bright blue lock, round eyes, little blue fin ears, single blue whale tail at right, same tiny rounded bare hands at exactly the same wrist locations, feet at identical height. ONLY change clothing to a neatly tailored dark navy school blazer, white collar, vivid blue tie with tiny silver whale clip and navy trousers, black round loafers. Add neat round navy and sky-blue over-ear headset with little white whale on ear cup and thin boom microphone towards mouth, top of band sits over the hair and below the crown, keep fins visible. Reference 2 provides clothing only. Please maintain the neutral symmetric relaxed near vertical arms with hands visible at the sides. No props in hands, no scene, no shadows. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_whiteshirt",
+        "suit/suit2.jpg"
+      ]
+    },
+    {
+      "id": "chibi_prince",
+      "prompt": "Identity-preserving wardrobe edit of first reference, same exact three-head-tall Q-style 12 year old boy age appropriate, fully dressed and wholesome. One single front facing full-body cutout, portrait 2:3, exactly the same pose and placement. Preserve exact boy face, navy hair with bright blue lock, round eyes, little blue fin ears, single blue whale tail at right, same tiny rounded bare hands at exactly the same wrist locations, feet at identical height. ONLY change clothing to a young fairytale prince. Luxurious royal blue short shoulder cape with intricate gold piping and tiny embroidered gold stars, dark royal blue tunic, white high collar, blue satin bow with a whale gemstone and a small decorative gold chain, puffy white sleeves with gold-trimmed dark cuffs, dark navy fitted long trousers and short elegant dark boots. Keep cape above the elbows so both hands are distinct. No crown. Please maintain the neutral symmetric relaxed near vertical arms with hands visible at the sides. No props in hands, no scene, no shadows. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_whiteshirt"
+      ]
+    },
+    {
+      "id": "chibi_bartender",
+      "prompt": "Identity-preserving wardrobe edit of first reference, same exact three-head-tall Q-style 12 year old boy age appropriate, fully dressed and wholesome. One single front facing full-body cutout, portrait 2:3, exactly the same pose and placement. Preserve exact boy face, navy hair with bright blue lock, round eyes, little blue fin ears, single blue whale tail at right, same tiny rounded bare hands at exactly the same wrist locations, feet at identical height. ONLY change clothing to a wholesome school fruit juice stand helper. Neat white long sleeve shirt and blue-black waistcoat, gold buttons, little black bow tie, dark blue barista apron to knees embroidered with cute blue whale and wave. A tiny shiny closed silver juice shaker secured to belt on viewer left, small orange slice badge. Long dark trousers and black round shoes. Hands empty. Please maintain the neutral symmetric relaxed near vertical arms with hands visible at the sides. No props in hands, no scene, no shadows. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_whiteshirt"
+      ]
+    },
+    {
+      "id": "chibi_shota",
+      "prompt": "Identity-preserving wardrobe edit of first reference, same exact three-head-tall Q-style 12 year old boy age appropriate, fully dressed and wholesome. One single front facing full-body cutout, portrait 2:3, exactly the same pose and placement. Preserve exact boy face, navy hair with bright blue lock, round eyes, little blue fin ears, single blue whale tail at right, same tiny rounded bare hands at exactly the same wrist locations, feet at identical height. ONLY change clothing to a blue-and-white Chinese short sleeved summer school uniform. White polo with cobalt collar, double white stripe on blue sleeve bands and a little fictional blue school leaf crest on chest, dark blue knee length shorts, white socks, dark closed round shoes. Reference 2 shows the school uniform color trim only. Please maintain the neutral symmetric relaxed near vertical arms with hands visible at the sides. No props in hands, no scene, no shadows. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_whiteshirt",
+        "shota/shota1.png"
+      ]
+    },
+    {
+      "id": "chibi_maleservant",
+      "prompt": "Identity-preserving wardrobe edit of first reference, same exact three-head-tall Q-style 12 year old boy age appropriate, fully dressed and wholesome. One single front facing full-body cutout, portrait 2:3, exactly the same pose and placement. Preserve exact boy face, navy hair with bright blue lock, round eyes, little blue fin ears, single blue whale tail at right, same tiny rounded bare hands at exactly the same wrist locations, feet at identical height. ONLY change clothing to a little boy page from a school fairytale play. White puff sleeve shirt with dark vest and short frilled white bib apron, a large bright blue bow tie, white scalloped ruffles, navy boy shorts to knees visible under the apron, white socks and black round shoes. A small white frill hairband sitting ON the navy hair a little below the hair crown. Subtle blue whale on apron. Please maintain the neutral symmetric relaxed near vertical arms with hands visible at the sides. No props in hands, no scene, no shadows. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_whiteshirt"
+      ]
+    },
+    {
+      "id": "chibi_parts",
+      "prompt": "A production sprite atlas of ISOLATED parts for the exact little blue whale chibi boy in the reference image. All-ages. No whole character or body, only the detached cartoon graphics, completely separated, clean transparent gutters. TOP ROW: left and right blue ear fins with white scalloped undersides, an isolated navy short back hair wig with little tufts at nape, a round blank pale peach face shape without features. SECOND ROW: one curved forked whale tail same blue and upward curl as the reference, and another long blue whale tail sweeping horizontally in an S curve in front of a torso from thick end at RIGHT to forked end facing up at LEFT, BOTH tails shown alone. THIRD ROW: two separate eye whites, detached blue gradient oval iris with NO pupil or highlight, detached dark pupil, shiny white dot, separate upper and lower lash strokes, dark navy eyebrow. BOTTOM ROW: four isolated tiny cartoon mouths, slightly parted for speaking, wider open, round surprised O, subtle closed smile, followed by two little rounded hands matching the reference. Generous space between all parts. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_whiteshirt"
+      ]
+    },
+    {
+      "id": "rest_one",
+      "prompt": "Create a portrait 2:3 technical sprite atlas containing exactly THREE separate horizontal sleeping or lounging CHIBI cartoons arranged ONE PER ROW, vertically stacked, equally spaced, with generous transparent gutters between rows. One identical chibi boy as in references repeated in the three costumes in order. In each row redraw him LYING FLAT ON HIS BELLY, huge round head at viewer left, chin resting on two folded arms, face looking directly forwards, serene sleepy eyes, little rounded shoes and short bent legs on right, blue forked whale tail curving UP at far right, visible fin ears and blue hair streak. Same proportions as reference exactly 3 heads in length, compact and cute, age 12 completely dressed, innocent and wholesome for children. All figures are lying horizontally in the exact same pose with full silhouette from crown to shoes entirely within its own third of canvas. No standing poses or backgrounds. TOP row = prince with gold trimmed blue cape. MIDDLE row = navy office suit with whale headset and blue tie. BOTTOM row = white shirt with embroidered pocket, no tie. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_prince",
+        "chibi_suit",
+        "chibi_whiteshirt"
+      ]
+    },
+    {
+      "id": "rest_two",
+      "prompt": "Create a portrait 2:3 technical sprite atlas containing exactly THREE separate horizontal sleeping or lounging CHIBI cartoons arranged ONE PER ROW, vertically stacked, equally spaced, with generous transparent gutters between rows. One identical chibi boy as in references repeated in the three costumes in order. In each row redraw him LYING FLAT ON HIS BELLY, huge round head at viewer left, chin resting on two folded arms, face looking directly forwards, serene sleepy eyes, little rounded shoes and short bent legs on right, blue forked whale tail curving UP at far right, visible fin ears and blue hair streak. Same proportions as reference exactly 3 heads in length, compact and cute, age 12 completely dressed, innocent and wholesome for children. All figures are lying horizontally in the exact same pose with full silhouette from crown to shoes entirely within its own third of canvas. No standing poses or backgrounds. TOP row = fruit juice bar helper navy vest little bowtie, orange slice and apron. MIDDLE row = blue and white polo school uniform and knee shorts. BOTTOM row = little page with ruffle hairband, bow and white apron, knee shorts. High-end Chinese/Japanese anime companion character art. Refined fine linework, clean cel shading with luminous cool gradients, polished details, deep ocean blues, readable at desktop size. Real alpha transparency everywhere outside each shape. No ground, shadow, border, text, lettering, numbers, logo, scenery, watermark, extra figures or extraneous elements.",
+      "refs": [
+        "chibi_bartender",
+        "chibi_shota",
+        "chibi_maleservant"
+      ]
+    }
+  ]
+}

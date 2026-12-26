@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "character": "jingyulang",
+  "id": "chibi/prince",
+  "outfit": "prince",
+  "outfitName": "贵族王子",
+  "body": "chibi",
+  "headUnits": 3,
+  "canvas": {
+    "width": 2048,
+    "height": 3072
+  },
+  "anchor": {
+    "x": 1024,
+    "y": 3072
+  },
+  "face": {
+    "headCenter": [
+      1024,
+      576
+    ],
+    "pivot": [
+      1024,
+      1054
+    ],
+    "nose": [
+      1024,
+      925
+    ],
+    "noseRadius": 20,
+    "cheekL": [
+      841,
+      951
+    ],
+    "cheekR": [
+      1207,
+      951
+    ],
+    "earL": [
+      724,
+      877
+    ],
+    "earR": [
+      1324,
+      877
+    ],
+    "mouth": [
+      1024,
+      982
+    ],
+    "tailRoot": [
+      1215,
+      2025
+    ],
+    "tailTip": [
+      1692,
+      1650
+    ],
+    "armL": [
+      781,
+      1238
+    ],
+    "armR": [
+      1267,
+      1238
+    ],
+    "handL": [
+      617,
+      1860
+    ],
+    "handR": [
+      1431,
+      1860
+    ],
+    "eyeL": [
+      863,
+      851
+    ],
+    "eyeBoxL": [
+      768,
+      786,
+      190,
+      147
+    ],
+    "eyeR": [
+      1185,
+      851
+    ],
+    "eyeBoxR": [
+      1090,
+      786,
+      190,
+      147
+    ]
+  },
+  "layers": [
+    {
+      "id": "tail",
+      "src": "character/chibi/body/tail.png",
+      "attach": "body",
+      "motion": "tail",
+      "depth": 0.15,
+      "z": 0
+    },
+    {
+      "id": "back_hair",
+      "src": "character/chibi/hair/back_hair.png",
+      "attach": "head",
+      "motion": "hair",
+      "depth": 0.25,
+      "z": 1
+    },
+    {
+      "id": "body_base",
+      "src": "character/chibi/base/body.png",
+      "attach": "body",
+      "motion": "breathe",
+      "depth": 0.25,
+      "z": 2
+    },
+    {
+      "id": "costume_base",
+      "src": "costume/prince/costume_base.png",
+      "attach": "body",
+      "motion": "breathe",
+      "depth": 0.25,
+      "z": 3
+    },
+    {
+      "id": "neck",
+      "src": "character/chibi/base/neck.png",
+      "attach": "body",
+      "motion": "breathe",
+      "depth": 0.25,
+      "z": 4
+    },
+    {
+      "id": "costume_overlay",
+      "src": "costume/prince/costume_overlay.png",
+      "attach": "body",
+      "motion": "breathe",
+      "depth": 0.25,
+      "z": 5
+    },
+    {
+      "id": "ear_l",
+      "src": "character/chibi/ears/ear_l.png",
+      "attach": "head",
+      "motion": "ear_l",
+      "depth": 0.35,
+      "z": 6
+    },
+    {
+      "id": "ear_r",
+      "src": "character/chibi/ears/ear_r.png",
+      "attach": "head",
+      "motion": "ear_r",
+      "depth": 0.35,
+      "z": 7
+    },
+    {
+      "id": "head_base",
+      "src": "character/chibi/base/head_base.png",
+      "attach": "head",
+      "motion": "head",
+      "depth": 0.75,
+      "z": 8
+    },
+    {
+      "id": "eye_white_l",
+      "src": "character/chibi/eyes/eye_white_l.png",
+      "attach": "head",
+      "motion": "eye_white_l",
+      "depth": 0.75,
+      "z": 9
+    },
+    {
+      "id": "eye_white_r",
+      "src": "character/chibi/eyes/eye_white_r.png",
+      "attach": "head",
+      "motion": "eye_white_r",
+      "depth": 0.75,
+      "z": 10
+    },
+    {
+      "id": "iris_l",
+      "src": "character/chibi/eyes/iris_l.png",
+      "attach": "head",
+      "motion": "iris_l",
+      "depth": 0.78,
+      "z": 11
+    },
+    {
+      "id": "iris_r",
+      "src": "character/chibi/eyes/iris_r.png",
+      "attach": "head",
+      "motion": "iris_r",
+      "depth": 0.78,
+      "z": 12
+    },
+    {
+      "id": "pupil_l",
+      "src": "character/chibi/eyes/pupil_l.png",
+      "attach": "head",
+      "motion": "pupil_l",
+      "depth": 0.8,
+      "z": 13
+    },
+    {
+      "id": "pupil_r",
+      "src": "character/chibi/eyes/pupil_r.png",
+      "attach": "head",
+      "motion": "pupil_r",
+      "depth": 0.8,
+      "z": 14
+    },
+    {
+      "id": "highlight_l",
+      "src": "character/chibi/eyes/highlight_l.png",
+      "attach": "head",
+      "motion": "highlight_l",
+      "depth": 0.82,
+      "z": 15
+    },
+    {
+      "id": "highlight_r",
+      "src": "character/chibi/eyes/highlight_r.png",
+      "attach": "head",
+      "motion": "highlight_r",
+      "depth": 0.82,
+      "z": 16
+    },
+    {
+      "id": "eyelid_upper_l",
+      "src": "character/chibi/eyes/eyelid_upper_l.png",
+      "attach": "head",
+      "motion": "eyelid_upper_l",
+      "depth": 0.82,
+      "z": 17
+    },
+    {
+      "id": "eyelid_upper_r",
+      "src": "character/chibi/eyes/eyelid_upper_r.png",
+      "attach": "head",
+      "motion": "eyelid_upper_r",
+      "depth": 0.82,
+      "z": 18
+    },
+    {
+      "id": "eyelid_lower_l",
+      "src": "character/chibi/eyes/eyelid_lower_l.png",
+      "attach": "head",
+      "motion": "eyelid_lower_l",
+      "depth": 0.82,
+      "z": 19
+    },
+    {
+      "id": "eyelid_lower_r",
+      "src": "character/chibi/eyes/eyelid_lower_r.png",
+      "attach": "head",
+      "motion": "eyelid_lower_r",
+      "depth": 0.82,
+      "z": 20
+    },
+    {
+      "id": "brow_l",
+      "src": "character/chibi/eyes/brow_l.png",
+      "attach": "head",
+      "motion": "brow_l",
+      "depth": 0.82,
+      "z": 21
+    },
+    {
+      "id": "brow_r",
+      "src": "character/chibi/eyes/brow_r.png",
+      "attach": "head",
+      "motion": "brow_r",
+      "depth": 0.82,
+      "z": 22
+    },
+    {
+      "id": "mouth",
+      "src": "character/chibi/mouth/mouth_neutral.png",
+      "attach": "head",
+      "motion": "mouth",
+      "depth": 0.82,
+      "z": 23
+    },
+    {
+      "id": "front_hair",
+      "src": "character/chibi/hair/front_hair.png",
+      "attach": "head",
+      "motion": "hair",
+      "depth": 0.85,
+      "z": 24
+    },
+    {
+      "id": "side_hair_l",
+      "src": "character/chibi/hair/side_hair_l.png",
+      "attach": "head",
+      "motion": "hair_l",
+      "depth": 0.84,
+      "z": 25
+    },
+    {
+      "id": "side_hair_r",
+      "src": "character/chibi/hair/side_hair_r.png",
+      "attach": "head",
+      "motion": "hair_r",
+      "depth": 0.84,
+      "z": 26
+    },
+    {
+      "id": "arm_l",
+      "src": "costume/prince/arm_l.png",
+      "attach": "body",
+      "motion": "arm_l",
+      "depth": 0.25,
+      "z": 27
+    },
+    {
+      "id": "arm_r",
+      "src": "costume/prince/arm_r.png",
+      "attach": "body",
+      "motion": "arm_r",
+      "depth": 0.25,
+      "z": 28
+    },
+    {
+      "id": "hand_l",
+      "src": "character/chibi/body/hand_l.png",
+      "attach": "body",
+      "motion": "hand_l",
+      "depth": 0.25,
+      "z": 29
+    },
+    {
+      "id": "hand_r",
+      "src": "character/chibi/body/hand_r.png",
+      "attach": "body",
+      "motion": "hand_r",
+      "depth": 0.25,
+      "z": 30
+    },
+    {
+      "id": "accessory",
+      "src": "costume/prince/accessory.png",
+      "attach": "body",
+      "motion": "breathe",
+      "depth": 0.25,
+      "z": 31
+    }
+  ],
+  "mouths": {
+    "neutral": "character/chibi/mouth/mouth_neutral.png",
+    "small": "character/chibi/mouth/mouth_small.png",
+    "open": "character/chibi/mouth/mouth_open.png",
+    "surprised": "character/chibi/mouth/mouth_surprised.png",
+    "smile": "character/chibi/mouth/mouth_smile.png"
+  },
+  "poses": {
+    "lie_down": {
+      "id": "lie_down",
+      "label": "趴着",
+      "mode": "full",
+      "available": true,
+      "src": "costume/prince/lie_down.png"
+    },
+    "tail_wrap": {
+      "id": "tail_wrap",
+      "label": "尾巴绕前",
+      "mode": "overlay",
+      "available": true,
+      "hide": [
+        "tail",
+        "hand_r"
+      ],
+      "layers": [
+        {
+          "id": "tail_wrap_tail",
+          "src": "character/chibi/poses/tail_wrap_tail.png",
+          "attach": "body",
+          "motion": "tail_wrap",
+          "depth": 0.45,
+          "available": true
+        },
+        {
+          "id": "tail_wrap_hand",
+          "src": "character/chibi/poses/tail_wrap_hand.png",
+          "attach": "body",
+          "motion": "tail_wrap_hand",
+          "depth": 0.7,
+          "available": true
+        }
+      ]
+    }
+  },
+  "states": [
+    "idle_breathe",
+    "blink",
+    "glance",
+    "surprised",
+    "shy",
+    "lie_down",
+    "tail_wrap",
+    "pet_head",
+    "pet_ear",
+    "pet_hand",
+    "pet_tail"
+  ],
+  "eyeTracking": {
+    "triggerRadius": 290,
+    "maxOffsetPx": 10,
+    "headRotationDeg": 3.2,
+    "pupilTravelRatio": 0.3,
+    "stiffness": 120,
+    "damping": 18,
+    "fps": 30
+  },
+  "depthScale": {
+    "nose": 1,
+    "cheek": 0.75,
+    "ear": 0.35,
+    "tail": 0.15
+  }
+}

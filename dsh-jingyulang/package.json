@@ -1,0 +1,67 @@
+{
+  "name": "dsh-jingyulang",
+  "version": "0.1.0",
+  "private": true,
+  "description": "鲸鱼郎 · 三头身 Q 版 DeepSeek 桌宠：正面分层伪 Live2D、眼睛跟随与转头视差、六套服装、聊天与长期记忆。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "web",
+    "pet",
+    "assets/manifest.json",
+    "assets/README.md",
+    "assets/character",
+    "assets/costume",
+    "assets/sprites",
+    "tools",
+    "docs",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "INSTALL.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "persona-template.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "selftest": "node tools/selftest.mjs",
+    "assets:validate": "node tools/assets-run.mjs validate",
+    "assets:validate:plan": "node tools/assets-run.mjs validate --allow-incomplete",
+    "assets:build": "node tools/assets-run.mjs build"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "desktop-pet",
+    "jingyulang",
+    "whale",
+    "companion",
+    "canvas2d"
+  ],
+  "license": "MIT"
+}

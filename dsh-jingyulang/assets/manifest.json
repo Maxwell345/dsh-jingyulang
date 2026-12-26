@@ -1,0 +1,467 @@
+{
+  "version": 1,
+  "character": "jingyulang",
+  "displayName": "鲸鱼郎",
+  "canvas": {
+    "width": 2048,
+    "height": 3072
+  },
+  "anchor": {
+    "x": 1024,
+    "y": 3072
+  },
+  "coordinateSystem": "top-left canvas pixels",
+  "eyeTracking": {
+    "triggerRadius": 290,
+    "maxOffsetPx": 10,
+    "headRotationDeg": 3.2,
+    "pupilTravelRatio": 0.3,
+    "stiffness": 120,
+    "damping": 18,
+    "fps": 30
+  },
+  "depthScale": {
+    "nose": 1,
+    "cheek": 0.75,
+    "ear": 0.35,
+    "tail": 0.15
+  },
+  "render": {
+    "note": "三头身 Q 版，共享头、手、鳍耳与尾巴。",
+    "poseSupportRule": "所有标准层与服装层齐备后 coreReady=true；lie_down 与 tail_wrap 的姿势层齐备后 complete=true。",
+    "previewOnly": "costume/*/preview.png 仅用于房间与素材预览，不参与运行时分层。"
+  },
+  "bodies": {
+    "chibi": {
+      "headUnits": 3,
+      "base": "character/chibi/base/body.png",
+      "head": "character/chibi/base/head_base.png",
+      "anchorsCalibrated": true,
+      "face": {
+        "headCenter": [
+          1024,
+          576
+        ],
+        "pivot": [
+          1024,
+          1054
+        ],
+        "nose": [
+          1024,
+          925
+        ],
+        "noseRadius": 20,
+        "cheekL": [
+          841,
+          951
+        ],
+        "cheekR": [
+          1207,
+          951
+        ],
+        "earL": [
+          724,
+          877
+        ],
+        "earR": [
+          1324,
+          877
+        ],
+        "mouth": [
+          1024,
+          982
+        ],
+        "tailRoot": [
+          1215,
+          2025
+        ],
+        "tailTip": [
+          1692,
+          1650
+        ],
+        "armL": [
+          781,
+          1238
+        ],
+        "armR": [
+          1267,
+          1238
+        ],
+        "handL": [
+          617,
+          1860
+        ],
+        "handR": [
+          1431,
+          1860
+        ],
+        "eyeL": [
+          863,
+          851
+        ],
+        "eyeBoxL": [
+          768,
+          786,
+          190,
+          147
+        ],
+        "eyeR": [
+          1185,
+          851
+        ],
+        "eyeBoxR": [
+          1090,
+          786,
+          190,
+          147
+        ]
+      },
+      "mouths": {
+        "neutral": "character/chibi/mouth/mouth_neutral.png",
+        "small": "character/chibi/mouth/mouth_small.png",
+        "open": "character/chibi/mouth/mouth_open.png",
+        "surprised": "character/chibi/mouth/mouth_surprised.png",
+        "smile": "character/chibi/mouth/mouth_smile.png"
+      },
+      "layers": [
+        {
+          "id": "tail",
+          "src": "character/{body}/body/tail.png",
+          "attach": "body",
+          "motion": "tail",
+          "depth": 0.15
+        },
+        {
+          "id": "back_hair",
+          "src": "character/{body}/hair/back_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.25
+        },
+        {
+          "id": "body_base",
+          "src": "character/{body}/base/body.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
+        },
+        {
+          "id": "costume_base",
+          "src": "costume/{costume}/costume_base.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
+        },
+        {
+          "id": "neck",
+          "src": "character/{body}/base/neck.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
+        },
+        {
+          "id": "costume_overlay",
+          "src": "costume/{costume}/costume_overlay.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
+        },
+        {
+          "id": "ear_l",
+          "src": "character/{body}/ears/ear_l.png",
+          "attach": "head",
+          "motion": "ear_l",
+          "depth": 0.35
+        },
+        {
+          "id": "ear_r",
+          "src": "character/{body}/ears/ear_r.png",
+          "attach": "head",
+          "motion": "ear_r",
+          "depth": 0.35
+        },
+        {
+          "id": "head_base",
+          "src": "character/{body}/base/head_base.png",
+          "attach": "head",
+          "motion": "head",
+          "depth": 0.75
+        },
+        {
+          "id": "eye_white_l",
+          "src": "character/{body}/eyes/eye_white_l.png",
+          "attach": "head",
+          "motion": "eye_white_l",
+          "depth": 0.75
+        },
+        {
+          "id": "eye_white_r",
+          "src": "character/{body}/eyes/eye_white_r.png",
+          "attach": "head",
+          "motion": "eye_white_r",
+          "depth": 0.75
+        },
+        {
+          "id": "iris_l",
+          "src": "character/{body}/eyes/iris_l.png",
+          "attach": "head",
+          "motion": "iris_l",
+          "depth": 0.78
+        },
+        {
+          "id": "iris_r",
+          "src": "character/{body}/eyes/iris_r.png",
+          "attach": "head",
+          "motion": "iris_r",
+          "depth": 0.78
+        },
+        {
+          "id": "pupil_l",
+          "src": "character/{body}/eyes/pupil_l.png",
+          "attach": "head",
+          "motion": "pupil_l",
+          "depth": 0.8
+        },
+        {
+          "id": "pupil_r",
+          "src": "character/{body}/eyes/pupil_r.png",
+          "attach": "head",
+          "motion": "pupil_r",
+          "depth": 0.8
+        },
+        {
+          "id": "highlight_l",
+          "src": "character/{body}/eyes/highlight_l.png",
+          "attach": "head",
+          "motion": "highlight_l",
+          "depth": 0.82
+        },
+        {
+          "id": "highlight_r",
+          "src": "character/{body}/eyes/highlight_r.png",
+          "attach": "head",
+          "motion": "highlight_r",
+          "depth": 0.82
+        },
+        {
+          "id": "eyelid_upper_l",
+          "src": "character/{body}/eyes/eyelid_upper_l.png",
+          "attach": "head",
+          "motion": "eyelid_upper_l",
+          "depth": 0.82
+        },
+        {
+          "id": "eyelid_upper_r",
+          "src": "character/{body}/eyes/eyelid_upper_r.png",
+          "attach": "head",
+          "motion": "eyelid_upper_r",
+          "depth": 0.82
+        },
+        {
+          "id": "eyelid_lower_l",
+          "src": "character/{body}/eyes/eyelid_lower_l.png",
+          "attach": "head",
+          "motion": "eyelid_lower_l",
+          "depth": 0.82
+        },
+        {
+          "id": "eyelid_lower_r",
+          "src": "character/{body}/eyes/eyelid_lower_r.png",
+          "attach": "head",
+          "motion": "eyelid_lower_r",
+          "depth": 0.82
+        },
+        {
+          "id": "brow_l",
+          "src": "character/{body}/eyes/brow_l.png",
+          "attach": "head",
+          "motion": "brow_l",
+          "depth": 0.82
+        },
+        {
+          "id": "brow_r",
+          "src": "character/{body}/eyes/brow_r.png",
+          "attach": "head",
+          "motion": "brow_r",
+          "depth": 0.82
+        },
+        {
+          "id": "mouth",
+          "src": "character/{body}/mouth/mouth_neutral.png",
+          "attach": "head",
+          "motion": "mouth",
+          "depth": 0.82
+        },
+        {
+          "id": "front_hair",
+          "src": "character/{body}/hair/front_hair.png",
+          "attach": "head",
+          "motion": "hair",
+          "depth": 0.85
+        },
+        {
+          "id": "side_hair_l",
+          "src": "character/{body}/hair/side_hair_l.png",
+          "attach": "head",
+          "motion": "hair_l",
+          "depth": 0.84
+        },
+        {
+          "id": "side_hair_r",
+          "src": "character/{body}/hair/side_hair_r.png",
+          "attach": "head",
+          "motion": "hair_r",
+          "depth": 0.84
+        },
+        {
+          "id": "arm_l",
+          "src": "costume/{costume}/arm_l.png",
+          "attach": "body",
+          "motion": "arm_l",
+          "depth": 0.25
+        },
+        {
+          "id": "arm_r",
+          "src": "costume/{costume}/arm_r.png",
+          "attach": "body",
+          "motion": "arm_r",
+          "depth": 0.25
+        },
+        {
+          "id": "hand_l",
+          "src": "character/{body}/body/hand_l.png",
+          "attach": "body",
+          "motion": "hand_l",
+          "depth": 0.25
+        },
+        {
+          "id": "hand_r",
+          "src": "character/{body}/body/hand_r.png",
+          "attach": "body",
+          "motion": "hand_r",
+          "depth": 0.25
+        },
+        {
+          "id": "accessory",
+          "src": "costume/{costume}/accessory.png",
+          "attach": "body",
+          "motion": "breathe",
+          "depth": 0.25
+        }
+      ]
+    }
+  },
+  "costumes": [
+    {
+      "id": "prince",
+      "body": "chibi",
+      "name": "贵族王子",
+      "base": "costume/prince/costume_base.png",
+      "overlay": "costume/prince/costume_overlay.png",
+      "accessory": "costume/prince/accessory.png",
+      "preview": "costume/prince/preview.png",
+      "accessoryAttach": "body"
+    },
+    {
+      "id": "suit",
+      "body": "chibi",
+      "name": "西装",
+      "base": "costume/suit/costume_base.png",
+      "overlay": "costume/suit/costume_overlay.png",
+      "accessory": "costume/suit/accessory.png",
+      "preview": "costume/suit/preview.png",
+      "accessoryAttach": "head"
+    },
+    {
+      "id": "whiteshirt",
+      "body": "chibi",
+      "name": "白衬衫",
+      "base": "costume/whiteshirt/costume_base.png",
+      "overlay": "costume/whiteshirt/costume_overlay.png",
+      "accessory": "costume/whiteshirt/accessory.png",
+      "preview": "costume/whiteshirt/preview.png",
+      "accessoryAttach": "body"
+    },
+    {
+      "id": "bartender",
+      "body": "chibi",
+      "name": "调酒师",
+      "base": "costume/bartender/costume_base.png",
+      "overlay": "costume/bartender/costume_overlay.png",
+      "accessory": "costume/bartender/accessory.png",
+      "preview": "costume/bartender/preview.png",
+      "accessoryAttach": "body"
+    },
+    {
+      "id": "shota",
+      "body": "chibi",
+      "name": "蓝白校服",
+      "base": "costume/shota/costume_base.png",
+      "overlay": "costume/shota/costume_overlay.png",
+      "accessory": "costume/shota/accessory.png",
+      "preview": "costume/shota/preview.png",
+      "accessoryAttach": "body"
+    },
+    {
+      "id": "maleservant",
+      "body": "chibi",
+      "name": "小男仆",
+      "base": "costume/maleservant/costume_base.png",
+      "overlay": "costume/maleservant/costume_overlay.png",
+      "accessory": "costume/maleservant/accessory.png",
+      "preview": "costume/maleservant/preview.png",
+      "accessoryAttach": "head"
+    }
+  ],
+  "poses": {
+    "lie_down": {
+      "label": "趴着",
+      "mode": "full",
+      "sources": {
+        "chibi": "costume/{costume}/lie_down.png"
+      }
+    },
+    "tail_wrap": {
+      "label": "尾巴绕前",
+      "mode": "overlay",
+      "hide": [
+        "tail",
+        "hand_r"
+      ],
+      "layers": [
+        {
+          "id": "tail_wrap_tail",
+          "src": "character/{body}/poses/tail_wrap_tail.png",
+          "attach": "body",
+          "motion": "tail_wrap",
+          "depth": 0.45
+        },
+        {
+          "id": "tail_wrap_hand",
+          "src": "character/{body}/poses/tail_wrap_hand.png",
+          "attach": "body",
+          "motion": "tail_wrap_hand",
+          "depth": 0.7
+        }
+      ]
+    }
+  },
+  "states": [
+    "idle_breathe",
+    "blink",
+    "glance",
+    "surprised",
+    "shy",
+    "lie_down",
+    "tail_wrap",
+    "pet_head",
+    "pet_ear",
+    "pet_hand",
+    "pet_tail"
+  ],
+  "proportion": {
+    "crown": 96,
+    "chin": 1056,
+    "sole": 2976
+  }
+}
