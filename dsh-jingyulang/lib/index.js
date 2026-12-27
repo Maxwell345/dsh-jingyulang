@@ -448,6 +448,18 @@ export default {
             json(res, 200, { ok: true, action, delivered })
             return
           }
+          if (api === '/pet/scale' && method === 'POST') {
+            const body = await readJson(req)
+            const raw = Number(body.scale)
+            if (!Number.isFinite(raw)) { json(res, 400, { ok: false, error: '缩放比例无效' }); return }
+            const scale = Math.min(1.8, Math.max(0.6, Math.round(raw * 100) / 100))
+            config = { ...config, pet: { ...config.pet, scale } }
+            saveConfig(config)
+            // The pet page owns the live window fit; SSE makes the drag visible immediately.
+            sayState()
+            json(res, 200, { ok: true, scale, config: publicConfig(config) })
+            return
+          }
           if (api === '/pet/outfit' && method === 'POST') {
             const body = await readJson(req)
             json(res, 200, { ok: true, state: pet.setOutfit(String(body.outfit ?? '')) })

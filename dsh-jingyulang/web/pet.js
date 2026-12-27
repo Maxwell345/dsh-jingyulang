@@ -107,6 +107,7 @@ async function refreshState({ initial = false } = {}) {
 
 async function applyState(nextState, nextAssets = assets, { syncOutfit = false } = {}) {
   const wasAsleep = Boolean(state?.asleep)
+  const previousScale = petScale()
   if (nextState) state = nextState
   if (nextAssets) assets = nextAssets
   if (state) {
@@ -119,6 +120,10 @@ async function applyState(nextState, nextAssets = assets, { syncOutfit = false }
     }
     if (avatar && wasAsleep && !state.asleep) avatar.play('idle')
     if (avatar && !wasAsleep && state.asleep) avatar.play('lie_down', { hold: true })
+  }
+  if (state && document.body.classList.contains('chat-open') && !windowBusy && Math.abs(petScale() - previousScale) > 0.0001) {
+    windowBusy = true
+    try { await resizeWindow(expandedSize()) } catch {} finally { windowBusy = false }
   }
   updateOutfitMenu()
   updateActionMenu()

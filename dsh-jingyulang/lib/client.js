@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useEffect, useState } = React
+    const { useEffect, useRef, useState } = React
     const API = '/dsh-jingyulang/api'
 
     const TABS = [
@@ -320,6 +320,8 @@ window.__ModuleLoader__.load({
 .jl-range-row { display: flex; align-items: center; gap: 10px; }
 .jl-range-row .jl-input[type="range"] { flex: 1 1 auto; min-height: 0; padding: 0; accent-color: var(--dsw-alias-brand-primary); border: 0; background: transparent; }
 .jl-range-value { flex: 0 0 45px; color: var(--dsw-alias-label-secondary); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.jl-range-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.5; }
+.jl-range-state.is-error { color: var(--dsw-alias-state-error-primary); }
 .jl-textarea { display: block; width: 100%; min-height: 96px; padding: 9px 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 10px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 12.5px; line-height: 1.75; outline: none; resize: vertical; }
 .jl-textarea-tall { min-height: 244px; }
 .jl-textarea-code { min-height: 170px; max-height: 360px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.7; }
@@ -394,6 +396,8 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = useState(true)
       const [loadError, setLoadError] = useState('')
       const [reloadNonce, setReloadNonce] = useState(0)
+      const [scaleStatus, setScaleStatus] = useState('idle')
+      const scaleSync = useRef({ pending: null, sending: false, timer: 0, lastAt: 0 })
 
       const notify = (kind, text) => setNotice({ kind, text })
 
@@ -532,6 +536,85 @@ window.__ModuleLoader__.load({
         notify('success', '设置已保存并即时生效。')
       })
 
+      const syncScale = async () => {
+        const sync = scaleSync.current
+        sync.timer = 0
+        if (sync.sending || sync.pending === null) return
+        const value = sync.pending
+        sync.pending = null
+        sync.sending = true
+        sync.lastAt = Date.now()
+        setScaleStatus('saving')
+        try {
+          const res = await api('/pet/scale', { method: 'POST', body: { scale: value } })
+          if (sync.pending === null) {
+            const saved = Number(res.scale)
+            if (Number.isFinite(saved)) {
+              setConfig((prev) => {
+                if (!prev) return prev
+                const next = clone(prev)
+                setPath(next, 'pet.scale', saved)
+                return next
+              })
+              setDraft((prev) => {
+                if (!prev) return prev
+                const next = clone(prev)
+                setPath(next, 'pet.scale', saved)
+                return next
+              })
+            }
+            setScaleStatus('saved')
+          }
+        } catch (err) {
+          sync.pending = null
+          setScaleStatus('error')
+          notify('error', `调整桌宠大小失败：${err.message}`)
+          try {
+            const latest = await api('/config')
+            const saved = Number(latest.config?.pet?.scale)
+            if (Number.isFinite(saved)) {
+              setConfig((prev) => {
+                if (!prev) return prev
+                const next = clone(prev)
+                setPath(next, 'pet.scale', saved)
+                return next
+              })
+              setDraft((prev) => {
+                if (!prev) return prev
+                const next = clone(prev)
+                setPath(next, 'pet.scale', saved)
+                return next
+              })
+            }
+          } catch {}
+        } finally {
+          sync.sending = false
+          if (sync.pending !== null) {
+            const wait = Math.max(0, 60 - (Date.now() - sync.lastAt))
+            sync.timer = setTimeout(() => { syncScale().catch(() => {}) }, wait)
+          }
+        }
+      }
+
+      const changeScale = (value) => {
+        const numeric = Number(value)
+        if (!Number.isFinite(numeric)) return
+        const next = Math.min(1.8, Math.max(0.6, Math.round(numeric * 100) / 100))
+        const update = (prev) => {
+          if (!prev) return prev
+          const cfg = clone(prev)
+          setPath(cfg, 'pet.scale', next)
+          return cfg
+        }
+        setConfig(update)
+        setDraft(update)
+        const sync = scaleSync.current
+        sync.pending = next
+        if (sync.sending || sync.timer) return
+        const wait = Math.max(0, 60 - (Date.now() - sync.lastAt))
+        sync.timer = setTimeout(() => { syncScale().catch(() => {}) }, wait)
+      }
+
       const testLLM = () => run('llm-test', async () => {
         const res = await api('/llm/test', { method: 'POST', body: {} })
         notify(res.ok ? 'success' : 'error', res.ok ? `模型回复：${res.text}` : `连接测试失败：${res.error || '未知错误'}`)
@@ -659,6 +742,33 @@ window.__ModuleLoader__.load({
                   : '「趴一会儿」约 6 秒后自动回待机，「抱尾巴」约 4 秒，「伸懒腰」约 3.6 秒。'),
               h('p', { className: 'jl-note' }, pet.totalTouches ? `已经一起打过 ${pet.totalTouches} 次招呼。` : '轻轻摸一下，他会记得吗？')))))
 
+      const renderScaleCard = () => {
+        const scale = Math.min(1.8, Math.max(0.6, Number(config?.pet?.scale) || 1))
+        const scaleText = scaleStatus === 'saving'
+          ? '正在实时调整并自动保存…'
+          : scaleStatus === 'error'
+            ? '保存失败，请再试一次'
+            : scaleStatus === 'saved' ? '已自动保存' : '拖动即生效 · 自动保存'
+        const winOpen = Boolean(status.windows?.pet)
+        return h(Card, {
+          title: '桌宠窗口大小',
+          desc: winOpen
+            ? '拖动滑块时桌宠窗口会立刻跟着缩放，并自动保存；不需要再点「保存设置」。'
+            : '桌宠窗口尚未打开；现在拖动也会自动保存，下次打开时按新大小显示。',
+        },
+        h('div', { className: 'jl-range-row' },
+          h('input', {
+            className: 'jl-input', type: 'range', min: 0.6, max: 1.8, step: 0.05,
+            value: scale, 'aria-label': '桌宠窗口缩放',
+            onChange: (event) => changeScale(event.target.value),
+          }),
+          h('span', { className: 'jl-range-value' }, `${scale.toFixed(2)}×`)),
+        h('div', { className: 'jl-range-meta' },
+          h('span', null, '0.60× 小'),
+          h('span', { className: `jl-range-state${scaleStatus === 'error' ? ' is-error' : ''}` }, scaleText),
+          h('span', null, '大 1.80×')))
+      }
+
       const renderOutfits = () => h(Card, {
         title: '六套服装', desc: '六套衣服，共用同一个三头身 Q 版鲸鱼郎。',
       },
@@ -680,8 +790,6 @@ window.__ModuleLoader__.load({
               h(SwitchRow, { label: '启用桌宠互动', desc: '关闭后抚摸不回应，聊天与记忆仍然可用。', checked: Boolean(field('pet.enabled')), onChange: (v) => setField('pet.enabled', v) }),
               h(SwitchRow, { label: '窗口置顶', desc: '独立桌宠浮在其他窗口上方。', checked: Boolean(field('pet.alwaysOnTop')), onChange: (v) => setField('pet.alwaysOnTop', v) }),
               h(SwitchRow, { label: 'Edge 回退使用洋红抠色', desc: '没有 Electron 时的备用方案；出现洋红边可以关掉。', checked: Boolean(field('pet.chromaKey')), onChange: (v) => setField('pet.chromaKey', v) }),
-              h(Field, { label: `窗口缩放 · ${Number(field('pet.scale') || 1).toFixed(2)}×` },
-                h('input', { className: 'jl-input', type: 'range', min: 0.6, max: 1.8, step: 0.05, value: Number(field('pet.scale') || 1), onChange: (event) => setField('pet.scale', Number(event.target.value)) })),
               h('div', { className: 'jl-grid', style: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' } },
                 h(Field, { label: '一句话停留（毫秒）' }, h(Input, { type: 'number', value: field('pet.speechMs'), min: 2000, max: 30000, step: 500, onChange: (v) => setField('pet.speechMs', v) })),
                 h(Field, { label: '连续抚摸回应冷却（毫秒）' }, h(Input, { type: 'number', value: field('pet.touchCooldownMs'), min: 150, max: 3000, step: 50, onChange: (v) => setField('pet.touchCooldownMs', v) })))),
@@ -700,7 +808,7 @@ window.__ModuleLoader__.load({
               h('p', { className: 'jl-note', style: { marginTop: 0 } }, '醒着时会检查重要信息里的日期约定，并通过桌宠聊天提醒你。'),
               h('p', { className: 'jl-note' }, '休息时会整理当天的单轮对话总结；「整理今天」「压缩旧日记」仍可在「人格与记忆」里手动操作。')))),
         h('div', { className: 'jl-actions-row' },
-          h('span', { className: 'jl-field-hint' }, '改动先保存在这里的草稿里，点击右侧按钮才会写入。'),
+          h('span', { className: 'jl-field-hint' }, '本页改动先保存在草稿里，点击右侧按钮才会写入；桌宠大小在「房间」页拖动即生效。'),
           h(Button, { kind: 'primary', icon: 'save', onClick: saveDraft, disabled: busyAny }, busy === 'save-config' ? '保存中…' : '保存设置')))
 
       const renderPersona = () => h(React.Fragment, null,
@@ -777,7 +885,7 @@ window.__ModuleLoader__.load({
             key: item.id, type: 'button', role: 'tab', 'aria-selected': tab === item.id,
             className: `jl-tab${tab === item.id ? ' is-active' : ''}`, onClick: () => setTab(item.id),
           }, item.label))),
-          tab === 'room' ? h(React.Fragment, null, renderRoom(), renderOutfits()) : null,
+          tab === 'room' ? h(React.Fragment, null, renderRoom(), renderScaleCard(), renderOutfits()) : null,
           tab === 'care' ? renderCare() : null,
           tab === 'persona' ? renderPersona() : null,
           tab === 'model' ? renderModel() : null,

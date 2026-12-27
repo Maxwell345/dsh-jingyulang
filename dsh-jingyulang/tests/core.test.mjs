@@ -150,7 +150,7 @@ test('抱尾巴缺少坐姿或共用尾巴时不能用站姿替代', () => {
 test('DSH 客户端注册角色房间与图标，并移除自由活动入口', async () => {
   let loaded
   globalThis.window = { __ModuleLoader__: { load: (entry) => { loaded = entry } } }
-  const React = { createElement: () => null, useEffect: () => {}, useState: (value) => [value, () => {}] }
+  const React = { createElement: () => null, useEffect: () => {}, useRef: (value) => ({ current: value }), useState: (value) => [value, () => {}] }
   await import('../lib/client.js')
   assert.ok(loaded)
   assert.equal(loaded.id, 'dsh-jingyulang')
@@ -242,6 +242,22 @@ test('动作菜单为一行三列，换装菜单不再显示方形首字', () =>
   assert.doesNotMatch(petJs, /outfit-mark|button\.append\(mark, text, dot\)/)
   assert.match(petJs, /button\.append\(text, dot\)/)
   assert.doesNotMatch(client, /jl-outfit-mark/)
+})
+test('房间页的窗口缩放滑块拖动时实时生效并自动保存', () => {
+  const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8')
+  const client = read('../lib/client.js')
+  const server = read('../lib/index.js')
+  const petJs = read('../web/pet.js')
+  assert.match(client, /const \{ useEffect, useRef, useState \} = React/)
+  assert.match(client, /const \[scaleStatus, setScaleStatus\] = useState\('idle'\)/)
+  assert.match(client, /api\('\/pet\/scale', \{ method: 'POST', body: \{ scale: value \} \}\)/)
+  assert.match(client, /renderRoom\(\), renderScaleCard\(\), renderOutfits\(\)/)
+  assert.match(client, /title: '桌宠窗口大小'/)
+  assert.match(client, /onChange: \(event\) => changeScale\(event\.target\.value\)/)
+  assert.doesNotMatch(client, /窗口缩放 ·/)
+  assert.match(server, /api === '\/pet\/scale' && method === 'POST'/)
+  assert.match(server, /config = \{ \.\.\.config, pet: \{ \.\.\.config\.pet, scale \} \}[\s\S]{0,300}sayState\(\)/)
+  assert.match(petJs, /Math\.abs\(petScale\(\) - previousScale\)/)
 })
 test('即使跨流分块也要在展示前检查完整回复',async t=>{
   const chunks=['只属','于我'].map(content=>'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n').join('')
