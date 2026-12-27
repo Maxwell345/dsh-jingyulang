@@ -1,7 +1,7 @@
 {
   "name": "dsh-jingyulang",
   "version": "0.2.0",
-  "private": true,
+  "private": false,
   "description": "鲸鱼郎 · 三头身 Q 版 DeepSeek 桌宠：正面分层伪 Live2D、眼睛跟随与转头视差、六套服装、聊天与长期记忆。",
   "type": "module",
   "main": "lib/index.js",
@@ -63,5 +63,13 @@
     "companion",
     "canvas2d"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Maxwell345/dsh-jingyulang.git",
+    "directory": "dsh-jingyulang"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
