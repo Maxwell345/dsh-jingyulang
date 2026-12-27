@@ -184,7 +184,6 @@ body.chat-open .pet-column { width: var(--pet-col); flex-basis: var(--pet-col); 
 .outfit-item:hover { background: #e2effb; }
 .outfit-item[aria-checked="true"] { background: #d8eafb; }
 .outfit-item:focus-visible { outline: 2px solid #3c7fca; outline-offset: -2px; }
-.outfit-mark { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(150deg, #365f9a, #122b54); color: #d5ecff; font-size: 11px; font-weight: 700; }
 .outfit-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .outfit-name { font-size: 12px; font-weight: 600; line-height: 1.5; }
 .outfit-sub { font-size: 10px; color: #6780a1; line-height: 1.5; }
@@ -193,13 +192,12 @@ body.chat-open .pet-column { width: var(--pet-col); flex-basis: var(--pet-col); 
 .outfit-state.complete { background: #2478d4; box-shadow: 0 0 0 3px rgba(62, 135, 218, .14); }
 
 .action-menu {
-  position: absolute; right: 14px; bottom: 64px; width: 222px; z-index: 46;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 8px;
+  position: absolute; right: 14px; bottom: 64px; width: 240px; z-index: 46;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 8px;
   border-radius: 19px; border: 1px solid #b6d1ea; background: var(--jl-paper); color: var(--jl-ink);
   box-shadow: 0 18px 46px rgba(1, 8, 21, .42);
 }
-.action-item[data-action="stretch"] { grid-column: 1 / -1; text-align: center; }
-.action-item { padding: 8px 10px; border: 0; border-radius: 11px; background: #eaf3fc; color: var(--jl-ink); font: inherit; font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer; }
+.action-item { padding: 8px 6px; border: 0; border-radius: 11px; background: #eaf3fc; color: var(--jl-ink); font: inherit; font-size: 12px; line-height: 1.4; text-align: center; white-space: nowrap; cursor: pointer; }
 .action-item:hover:not(:disabled) { background: #d7e9fb; }
 .action-item:focus-visible { outline: 2px solid #3c7fca; outline-offset: -2px; }
 .action-item:disabled { opacity: .45; cursor: default; }

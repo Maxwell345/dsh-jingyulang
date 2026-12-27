@@ -203,12 +203,10 @@ window.__ModuleLoader__.load({
     function OutfitCard({ item, info, active, busy, onSelect }) {
       const ready = Boolean(info?.coreReady)
       const complete = Boolean(info?.complete)
-      const mark = item.name.replace(/\s.*$/, '').charAt(0) || '鲸'
       return h('button', {
         type: 'button', className: `jl-outfit${active ? ' is-active' : ''}`, 'aria-pressed': active,
         onClick: () => onSelect(item.id), disabled: busy,
       },
-      h('span', { className: 'jl-outfit-mark' }, mark),
       h('span', { className: 'jl-outfit-text' },
         h('strong', null, item.name),
         h('span', { className: 'jl-outfit-sub' }, BODY_LABEL[item.body] || item.body),
@@ -297,13 +295,7 @@ window.__ModuleLoader__.load({
 .jl-outfit:hover:not(:disabled) { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, var(--dsw-alias-border-l1)); }
 .jl-outfit.is-active { border-color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, var(--dsw-alias-bg-layer-2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, transparent); }
 .jl-outfit:disabled { opacity: .65; cursor: default; }
-.jl-outfit-mark { flex: 0 0 38px; width: 38px; height: 46px; display: grid; place-items: center; border-radius: 10px; border: 1px solid rgba(192, 227, 255, .32); color: #c6e7ff; background: radial-gradient(ellipse at 35% 15%, #4e88d1, #142f59 74%); font-size: 15px; font-weight: 650; }
-.jl-outfit:nth-child(2) .jl-outfit-mark { background: radial-gradient(ellipse at 35% 15%, #496081, #172641 74%); }
-.jl-outfit:nth-child(3) .jl-outfit-mark { background: radial-gradient(ellipse at 35% 15%, #91badc, #315b8d 74%); color: #0e2849; }
-.jl-outfit:nth-child(4) .jl-outfit-mark { background: radial-gradient(ellipse at 35% 15%, #5a6f92, #1a2a45 74%); }
-.jl-outfit:nth-child(5) .jl-outfit-mark { background: radial-gradient(ellipse at 35% 15%, #6ca6dd, #35618f 74%); }
-.jl-outfit:nth-child(6) .jl-outfit-mark { background: radial-gradient(ellipse at 35% 15%, #6d8fbd, #29476e 74%); }
-.jl-outfit-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.jl-outfit-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .jl-outfit-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .jl-outfit-sub { color: var(--dsw-alias-label-secondary); font-size: 10.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jl-outfit-state { display: flex; align-items: center; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

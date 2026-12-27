@@ -34,8 +34,6 @@ let mouseThrough = null
 let windowBusy = false
 let fitTimer = 0
 
-function escapeText(value) { return String(value ?? '') }
-
 async function api(path, body) {
   const res = await fetch(`/dsh-jingyulang/api${path}`, {
     method: body === undefined ? 'GET' : 'POST',
@@ -302,9 +300,6 @@ function updateOutfitMenu() {
     button.dataset.outfit = item.id
     button.setAttribute('role', 'menuitemradio')
     button.setAttribute('aria-checked', String(state?.outfit === item.id))
-    const mark = document.createElement('span')
-    mark.className = 'outfit-mark'
-    mark.textContent = escapeText(item.name.replace(/\s.*$/, '').charAt(0) || '鲸')
     const text = document.createElement('span')
     text.className = 'outfit-text'
     const name = document.createElement('span')
@@ -319,7 +314,7 @@ function updateOutfitMenu() {
     const dot = document.createElement('span')
     dot.className = `outfit-state${info?.complete ? ' complete' : info?.coreReady ? ' ready' : ''}`
     dot.title = info?.complete ? '分层素材齐备' : info?.coreReady ? '核心分层可用' : '等待最终分层 PNG'
-    button.append(mark, text, dot)
+    button.append(text, dot)
     outfitMenu.appendChild(button)
   }
 }
