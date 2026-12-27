@@ -6,6 +6,7 @@
  *   init(container, { outfit, base, fps }) / setOutfit(id) / play(action)
  *   setSpeaking(bool) / setPointer(x, y) / renderAt(t, pointer) / destroy()
  */
+import { stretchSleeve, sleeveMix } from './stretch-sleeves.js?v=0.2.2'
 import { EyeTracker } from './eye-tracking.js?v=0.2.0'
 import { sampleMotion, ACTION_DURATIONS, ACTION_STATES } from './motion.js?v=0.2.0'
 
@@ -65,6 +66,7 @@ export class AvatarRenderer {
     this.fallbackEl = null
     this.rig = null
     this.images = null
+    this._sleeves = new Map()
     this.outfit = 'prince'
     this.action = 'idle'
     this.speaking = false
@@ -213,6 +215,7 @@ export class AvatarRenderer {
       const images = Object.fromEntries(entries)
       this.rig = rig
       this.images = images
+      this._sleeves.clear()
       this.assetBase = assetBase
       this._tracker = new EyeTracker(rig.eyeTracking || {})
       this._noseSprite = this._makeNoseSprite(images[rig.layers.find((l) => l.id === 'head_base')?.src], rig)
@@ -325,6 +328,7 @@ export class AvatarRenderer {
     this._raf = 0
     this.rig = null
     this.images = null
+    this._sleeves.clear()
     this._tracker = null
     this._noseSprite = null
     this._holdAction = false
@@ -596,6 +600,7 @@ export class AvatarRenderer {
       }
     }
 
+    const fitArms = sleeveMix(rig.outfit, motion.reach)
     const applyMotion = (layer) => {
       if (motion.reach && /^(arm|hand)_[lr]$/.test(layer.motion)) {
         const left = layer.motion.endsWith('_l')
@@ -620,12 +625,12 @@ export class AvatarRenderer {
         case 'hand_l':
           rotateAround(ctx, point('armL'), rad(motion.armLDeg))
           rotateAround(ctx, point('handL'), rad(motion.handLDeg))
-          ctx.translate(0, motion.handLY)
+          ctx.translate(-14 * fitArms * sc, motion.handLY - 23 * fitArms * sc)
           break
         case 'hand_r':
           rotateAround(ctx, point('armR'), rad(motion.armRDeg))
           rotateAround(ctx, point('handR'), rad(motion.handRDeg))
-          ctx.translate(0, motion.handRY * sc * 1.5)
+          ctx.translate(18 * fitArms * sc, (motion.handRY * 1.5 - 23 * fitArms) * sc)
           break
         case 'hair': rotateAround(ctx, headPivot, rad(motion.hairDeg)); break
         case 'hair_l': rotateAround(ctx, headPivot, rad(motion.hairLDeg)); break
@@ -677,7 +682,19 @@ export class AvatarRenderer {
         drawLayerImage(image)
       } else {
         applyMotion(layer)
-        drawLayerImage(image)
+        const raised = fitArms && (layer.id === 'arm_l' || layer.id === 'arm_r')
+        if (raised && !this._sleeves.has(layer.id)) {
+          this._sleeves.set(layer.id, stretchSleeve(rig, layer, image))
+        }
+        const fitted = raised && this._sleeves.get(layer.id)
+        if (fitted) {
+          const p = point(layer.id === 'arm_l' ? 'armL' : 'armR')
+          const { sleeve, angle, cx, top } = fitted
+          fitted.project(fitArms)
+          ctx.translate(p.x, p.y)
+          ctx.rotate(angle)
+          ctx.drawImage(sleeve, -cx * sc, -top * sc, sleeve.width * sc, sleeve.height * sc)
+        } else drawLayerImage(image)
       }
       ctx.restore()
 
@@ -750,6 +767,7 @@ export class AvatarRenderer {
     this._fallbackEl = null
     this.rig = null
     this.images = null
+    this._sleeves.clear()
     this._tracker = null
     this._noseSprite = null
     this._view = null

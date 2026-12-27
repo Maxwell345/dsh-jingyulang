@@ -17,6 +17,7 @@ const read=file=>fs.readFileSync(path.join(plugin,'pet','live2d',file+'.js'),'ut
 const code=[
  'const EyeTracker = (()=>{'+read('eye-tracking')+'\nreturn EyeTracker})()',
  'const {sampleMotion,ACTION_DURATIONS,ACTION_STATES} = (()=>{'+read('motion')+'\nreturn {sampleMotion,ACTION_DURATIONS,ACTION_STATES}})()',
+ read('stretch-sleeves'),
  read('avatar')
 ].join(';\n')
 const html=fs.readFileSync(path.join(dir,'viewer.template.html'),'utf8')

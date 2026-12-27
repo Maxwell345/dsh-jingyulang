@@ -16,7 +16,7 @@ for (const rel of [
   'lib/index.js', 'lib/client.js', 'lib/assets.js', 'lib/prompts.js', 'lib/pet.js',
   'web/pet.html', 'web/pet.css', 'web/pet.js', 'web/chat.html', 'web/chat.js', 'web/chat.css',
   'pet/electron-app/main.js', 'pet/electron-app/preload.js',
-  'pet/live2d/avatar.js', 'pet/live2d/eye-tracking.js', 'pet/live2d/motion.js',
+  'pet/live2d/avatar.js', 'pet/live2d/eye-tracking.js', 'pet/live2d/motion.js', 'pet/live2d/stretch-sleeves.js',
   'assets/manifest.json', 'persona-template.md', 'README.md', 'INSTALL.md',
   'tools/assets/build_assets.py',
 ]) {

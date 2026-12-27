@@ -24,7 +24,7 @@ const WEB = path.join(ROOT, 'web')
 const PET = path.join(ROOT, 'pet')
 const ASSETS = path.join(ROOT, 'assets')
 export const ROUTE = '/dsh-jingyulang'
-export const PLUGIN_VERSION = '0.1.0'
+export const PLUGIN_VERSION = '0.2.0'
 const TOKEN_HEADER = 'x-jingyulang-token'
 const TOKEN_COOKIE = 'dsh_jingyulang_token'
 

@@ -763,7 +763,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'jl-inline' },
                 h(Button, { kind: 'ghost', icon: 'refresh', onClick: closeWindows, disabled: busyAny }, '关闭所有桌宠窗口'),
                 h(Button, { kind: 'danger', icon: 'refresh', onClick: rotateToken, disabled: busyAny }, '重置窗口令牌')),
-              h('p', { className: 'jl-note' }, `插件版本 ${status.version || '0.1.0'} · 当前配置：${config?.pet?.outfit || 'prince'}`)))),
+              h('p', { className: 'jl-note' }, `插件版本 ${status.version || '0.2.0'} · 当前配置：${config?.pet?.outfit || 'prince'}`)))),
         h('div', { className: 'jl-actions-row' },
           h('span', { className: 'jl-field-hint' }, '模型与数据路径修改后请保存；旧窗口需要使用新令牌重新打开。'),
           h(Button, { kind: 'primary', icon: 'save', onClick: saveDraft, disabled: busyAny }, busy === 'save-config' ? '保存中…' : '保存设置')))

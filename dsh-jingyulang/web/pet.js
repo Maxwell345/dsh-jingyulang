@@ -611,7 +611,7 @@ if (typeof shell?.setMouseThrough === 'function') {
 
 async function bootAvatar() {
   try {
-    const module = await import('/dsh-jingyulang/static/live2d/avatar.js?v=0.2.0')
+    const module = await import('/dsh-jingyulang/static/live2d/avatar.js?v=0.2.2')
     avatar = new module.AvatarRenderer()
   } catch (err) {
     avatarEl.innerHTML = '<div class="jl-art-pending-card"><strong class="jl-art-title">鲸鱼郎 · 渲染模块未加载</strong><span class="jl-art-hint">请刷新窗口，或检查插件静态资源路由。</span></div>'

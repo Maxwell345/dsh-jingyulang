@@ -1,6 +1,6 @@
 {
   "name": "dsh-jingyulang",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "鲸鱼郎 · 三头身 Q 版 DeepSeek 桌宠：正面分层伪 Live2D、眼睛跟随与转头视差、六套服装、聊天与长期记忆。",
   "type": "module",
@@ -41,7 +41,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {
